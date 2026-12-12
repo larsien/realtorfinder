@@ -14,7 +14,10 @@ const { baseUrl, contactEmail, markets } = JSON.parse(
 );
 const BASE = baseUrl.replace(/\/$/, '');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const appUrl = (m) => `https://apps.apple.com/app/id${m.appleId}`;
+const iosAppId = '6820800716';
+const appUrl = (cc) => `https://apps.apple.com/${cc}/app/id${iosAppId}`;
+const playUrl = (market, cc) => `https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${market}&gl=${cc.toUpperCase()}`;
+const storeLinks = (m, cc) => `<p><a class="cta" href="${appUrl(cc)}">${esc(tr(m).cta)}</a> <a class="cta" href="${esc(playUrl(m.id, cc))}">Google Play</a></p>`;
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 const ORG = { '@type': 'Organization', name: 'kahvilavalas', url: `${BASE}/`, email: contactEmail };
 const langBase = (m) => m.lang.split('-')[0]; // zh-Hant -> zh, es -> es
@@ -35,11 +38,11 @@ const STR = {
     supportWord: 'Support', howH: 'How to use',
     steps: ['Search by an apartment or area name.', 'Select the agents you want from the results.', 'Tap to open your default Messages / phone / messaging app with the numbers filled in, and send.'],
     faqH: 'FAQ', helpLine: (e) => `Email <a href="mailto:${e}">${e}</a> and we'll help.`,
-    freeTail: 'Free iOS app, no account, nothing stored.',
-    ldDesc: (w) => `Search listings by area and contact several agents at once in ${w}. No account, nothing stored, no ads.`,
+    freeTail: 'Free to download, no account required.',
+    ldDesc: (w) => `Search listings by area and contact several agents at once in ${w}. No account required.`,
     faq: (w) => [
       ['Do I need an account?', 'No. There is no login or sign-up.'],
-      ['Is it free?', 'Yes, it is free and contains no ads.'],
+      ['Is it free?', 'Yes, it is free to download and includes ads.'],
       ['Is my data stored?', 'No. Everything runs on your device; nothing is kept on a server.'],
       ['Who sends the messages?', 'You do, from your own device. The app only pre-fills them.'],
       ['Which area does this cover?', `This version covers ${w}. Other regions have their own version — see All regions.`],
@@ -59,11 +62,11 @@ const STR = {
     supportWord: 'Soporte', howH: 'Cómo usarla',
     steps: ['Busca por el nombre de un edificio o zona.', 'Selecciona los agentes que quieras de los resultados.', 'Toca para abrir la app de mensajes / teléfono / mensajería con los números ya rellenados, y envía.'],
     faqH: 'Preguntas frecuentes', helpLine: (e) => `Escríbenos a <a href="mailto:${e}">${e}</a> y te ayudaremos.`,
-    freeTail: 'App gratis para iOS, sin cuenta, sin guardar nada.',
-    ldDesc: (w) => `Busca anuncios por zona y contacta con varios agentes a la vez en ${w}. Sin cuenta, sin guardar nada, sin anuncios.`,
+    freeTail: 'Descarga gratis, sin necesidad de cuenta.',
+    ldDesc: (w) => `Busca anuncios por zona y contacta con varios agentes a la vez en ${w}. Sin cuenta.`,
     faq: (w) => [
       ['¿Necesito una cuenta?', 'No. No hay inicio de sesión ni registro.'],
-      ['¿Es gratis?', 'Sí, es gratis y no tiene anuncios.'],
+      ['¿Es gratis?', 'Sí, es gratis e incluye anuncios.'],
       ['¿Se guardan mis datos?', 'No. Todo funciona en tu dispositivo; no se guarda nada en ningún servidor.'],
       ['¿Quién envía los mensajes?', 'Tú, desde tu propio dispositivo. La app solo los rellena.'],
       ['¿Qué zona cubre?', `Esta versión cubre ${w}. Otras regiones tienen su propia versión — consulta Todas las regiones.`],
@@ -83,11 +86,11 @@ const STR = {
     supportWord: 'Hỗ trợ', howH: 'Cách dùng',
     steps: ['Tìm theo tên tòa nhà hoặc khu vực.', 'Chọn những môi giới bạn muốn từ kết quả.', 'Chạm để mở app Tin nhắn / điện thoại / nhắn tin với số đã điền sẵn, rồi gửi.'],
     faqH: 'Câu hỏi thường gặp', helpLine: (e) => `Gửi email tới <a href="mailto:${e}">${e}</a> và chúng tôi sẽ hỗ trợ.`,
-    freeTail: 'Ứng dụng iOS miễn phí, không tài khoản, không lưu gì.',
-    ldDesc: (w) => `Tìm tin theo khu vực và liên hệ nhiều môi giới cùng lúc tại ${w}. Không tài khoản, không lưu gì, không quảng cáo.`,
+    freeTail: 'Tải miễn phí, không cần tài khoản.',
+    ldDesc: (w) => `Tìm tin theo khu vực và liên hệ nhiều môi giới cùng lúc tại ${w}. Không tài khoản.`,
     faq: (w) => [
       ['Tôi có cần tài khoản không?', 'Không. Không có đăng nhập hay đăng ký.'],
-      ['Có miễn phí không?', 'Có, miễn phí và không có quảng cáo.'],
+      ['Có miễn phí không?', 'Có, tải miễn phí và có quảng cáo.'],
       ['Dữ liệu của tôi có được lưu không?', 'Không. Mọi thứ chạy trên thiết bị của bạn; không có gì lưu trên máy chủ.'],
       ['Ai gửi tin nhắn?', 'Bạn, từ thiết bị của mình. Ứng dụng chỉ điền sẵn.'],
       ['Ứng dụng phủ khu vực nào?', `Phiên bản này phủ ${w}. Các khu vực khác có phiên bản riêng — xem Tất cả khu vực.`],
@@ -107,11 +110,11 @@ const STR = {
     supportWord: '支援', howH: '使用方法',
     steps: ['以屋苑或地區名稱搜尋。', '從結果中揀選你想聯絡的代理。', '輕按開啟預設訊息／電話／通訊程式（已填入號碼），然後發送。'],
     faqH: '常見問題', helpLine: (e) => `電郵至 <a href="mailto:${e}">${e}</a>，我們樂意協助。`,
-    freeTail: '免費 iOS 應用程式，無需帳戶，不儲存任何資料。',
-    ldDesc: (w) => `按地區搜尋放盤，一次過聯絡多位代理（${w}）。無需帳戶、不儲存資料、無廣告。`,
+    freeTail: '免費下載，無需帳戶。',
+    ldDesc: (w) => `按地區搜尋放盤，一次過聯絡多位代理（${w}）。無需帳戶。`,
     faq: (w) => [
       ['需要帳戶嗎？', '不需要。沒有登入或註冊。'],
-      ['免費嗎？', '是，免費而且沒有廣告。'],
+      ['免費嗎？', '是，免費下載，包含廣告。'],
       ['會儲存我的資料嗎？', '不會。一切都在你的裝置上運行，伺服器不儲存任何資料。'],
       ['訊息由誰發送？', '由你用自己的裝置發送。應用程式只負責預先填入。'],
       ['覆蓋哪個地區？', `此版本覆蓋${w}。其他地區有各自的版本 — 請見所有地區。`],
@@ -131,11 +134,11 @@ const STR = {
     supportWord: 'الدعم', howH: 'طريقة الاستخدام',
     steps: ['ابحث باسم عقار أو منطقة.', 'اختر الوسطاء الذين تريدهم من النتائج.', 'انقر لفتح تطبيق الرسائل / الهاتف الافتراضي مع الأرقام معبأة، ثم أرسل.'],
     faqH: 'الأسئلة الشائعة', helpLine: (e) => `راسلنا على <a href="mailto:${e}">${e}</a> وسنساعدك.`,
-    freeTail: 'تطبيق iOS مجاني، بدون حساب، ولا يُخزَّن أي شيء.',
-    ldDesc: (w) => `ابحث عن العقارات حسب المنطقة وتواصل مع عدة وسطاء دفعة واحدة في ${w}. بدون حساب، لا يُخزَّن شيء، بلا إعلانات.`,
+    freeTail: 'تنزيل مجاني، لا يلزم إنشاء حساب.',
+    ldDesc: (w) => `ابحث عن العقارات حسب المنطقة وتواصل مع عدة وسطاء دفعة واحدة في ${w}. بدون حساب.`,
     faq: (w) => [
       ['هل أحتاج إلى حساب؟', 'لا. لا يوجد تسجيل دخول أو اشتراك.'],
-      ['هل هو مجاني؟', 'نعم، مجاني وبدون إعلانات.'],
+      ['هل هو مجاني؟', 'نعم، التنزيل مجاني ويتضمن إعلانات.'],
       ['هل تُخزَّن بياناتي؟', 'لا. كل شيء يعمل على جهازك؛ ولا يُحفَظ أي شيء على أي خادم.'],
       ['من يرسل الرسائل؟', 'أنت، من جهازك. التطبيق يعبّئها فقط.'],
       ['أي منطقة يغطيها؟', `تغطي هذه النسخة ${w}. وللمناطق الأخرى نسخ خاصة بها — انظر كل المناطق.`],
@@ -155,11 +158,11 @@ const STR = {
     supportWord: 'Podrška', howH: 'Kako koristiti',
     steps: ['Pretražite po nazivu zgrade ili područja.', 'Odaberite agente koje želite iz rezultata.', 'Dodirnite da otvorite zadanu aplikaciju za poruke / telefon s unesenim brojevima, pa pošaljite.'],
     faqH: 'Česta pitanja', helpLine: (e) => `Pišite na <a href="mailto:${e}">${e}</a> i pomoći ćemo.`,
-    freeTail: 'Besplatna iOS aplikacija, bez naloga, ništa se ne pohranjuje.',
-    ldDesc: (w) => `Pretražujte oglase po području i kontaktirajte više agenata odjednom u ${w}. Bez naloga, ništa se ne pohranjuje, bez reklama.`,
+    freeTail: 'Besplatno preuzimanje, bez naloga.',
+    ldDesc: (w) => `Pretražujte oglase po području i kontaktirajte više agenata odjednom u ${w}. Bez naloga.`,
     faq: (w) => [
       ['Trebam li nalog?', 'Ne. Nema prijave ni registracije.'],
-      ['Je li besplatno?', 'Da, besplatno je i bez reklama.'],
+      ['Je li besplatno?', 'Da, preuzimanje je besplatno i aplikacija prikazuje reklame.'],
       ['Pohranjuju li se moji podaci?', 'Ne. Sve radi na vašem uređaju; ništa se ne čuva na serveru.'],
       ['Ko šalje poruke?', 'Vi, sa svog uređaja. Aplikacija ih samo popunjava.'],
       ['Koje područje pokriva?', `Ova verzija pokriva ${w}. Druge regije imaju svoju verziju — pogledajte Sve regije.`],
@@ -229,7 +232,7 @@ ${STYLE}
 ${body}
 <nav>
   <a href="${BASE}/${m.id}/">${esc(tr(m).navHome)}</a> ·
-  <a href="${BASE}/${m.id}/privacy.html">${esc(tr(m).navPrivacy)}</a> ·
+  <a href="${BASE}/unified/ads-privacy.html">${esc(tr(m).navPrivacy)}</a> ·
   <a href="${BASE}/${m.id}/support.html">${esc(tr(m).navSupport)}</a> ·
   <a href="${BASE}/">${esc(tr(m).navAll)}</a>
 </nav>
@@ -248,11 +251,11 @@ const faqLd = (m, where) => ({
   mainEntity: faq(m, where).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 });
 
-// SoftwareApplication for a hub (place = region) or a country page (place = country).
-const softwareLd = ({ m, name, desc, url, inLanguage, areaServed }) => ({
+// Regional listings describe the Android app; the unified page describes iOS.
+const softwareLd = ({ m, name, desc, url, inLanguage, areaServed, cc = m.countries[0].cc }) => ({
   '@context': 'https://schema.org', '@type': 'SoftwareApplication',
-  name, description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'iOS',
-  url, downloadUrl: appUrl(m), inLanguage,
+  name, description: desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Android',
+  url, downloadUrl: playUrl(m.id, cc), inLanguage,
   ...(areaServed ? { areaServed: { '@type': 'Country', name: areaServed } } : {}),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: ORG,
 });
@@ -272,7 +275,7 @@ function hubBody(m) {
     : '';
   return `<h1>${esc(m.appName)}</h1>
 <p class="tag">${esc(m.tagline)}</p>
-<a class="cta" href="${appUrl(m)}">${esc(s.cta)}</a>
+${storeLinks(m, m.countries[0].cc)}
 <h2>${esc(s.whatItDoes)}</h2>
 ${intro(m, m.region)}
 ${list}`;
@@ -282,7 +285,7 @@ function countryBody(m, c) {
   const s = tr(m);
   return `<h1>${esc(m.appName)} — ${esc(c.name)}</h1>
 <p class="tag">${esc(m.tagline)} · ${esc(c.name)}</p>
-<a class="cta" href="${appUrl(m)}">${esc(s.cta)}</a>
+${storeLinks(m, c.cc)}
 <h2>${esc(s.whatItDoes)}</h2>
 ${intro(m, c.name)}`;
 }
@@ -290,6 +293,7 @@ ${intro(m, c.name)}`;
 const privacyBody = (m) => {
   const s = tr(m);
   return `<h1>${esc(s.privTitle)}</h1>
+<p><a href="${BASE}/unified/ads-privacy.html">Current privacy policy (apps with ads)</a></p>
 <p class="muted">${esc(m.appName)} · ${esc(s.updated)} ${m.id === 'ka' ? '2026-10-14' : '2026-10-09'}</p>
 <p>${s.privLead(m.appName)}</p>
 ${m.id === 'ka' ? `<p>This policy covers the Google Play app <strong>უძრავი ქონების აგენტები</strong> (package <code>com.kahvilavalas.realtorfinder.ka</code>), also named <strong>${esc(m.appName)}</strong> on this website. The app is published by <strong>kahvilavalas</strong>.</p>` : ''}
@@ -324,28 +328,24 @@ function rootPage() {
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Realtor Finder', url: `${BASE}/`, publisher: ORG },
     { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: markets.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.appName, url: `${BASE}/${m.id}/` })) },
   ];
-  const altRoot = [
-    ...markets.map((m) => `  <link rel="alternate" hreflang="${langBase(m)}" href="${BASE}/${m.id}/">`),
-    `  <link rel="alternate" hreflang="x-default" href="${BASE}/">`,
-  ].join('\n');
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Realtor Finder — contact real estate agents at once</title>
-<meta name="description" content="Realtor Finder: free iOS apps to search listings by area and contact several real estate agents at once. No account, nothing stored. Pick your country.">
+<meta name="description" content="Find local real estate agents and contact them from your phone. Get Agent SMS for iPhone or choose your regional app on Google Play.">
 <link rel="canonical" href="${BASE}/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Realtor Finder">
 <meta property="og:url" content="${BASE}/">
-${altRoot}
 ${jsonld.map(ld).join('\n')}
 ${STYLE}
 </head>
 <body><main>
 <h1>Realtor Finder</h1>
-<p>Free iOS apps to search real-estate listings by area and contact several agents at once. Choose your region:</p>
+<p>Search property listings by area and contact local real estate agents. Choose <a href="unified/">Agent SMS: Contact Realtors for iPhone</a> or pick your region for the Android app.</p>
+<h2>Android apps by region</h2>
 <ul>
 ${rows}
 </ul>
@@ -354,10 +354,9 @@ ${rows}
 }
 
 function sitemap(allUrls) {
-  const today = new Date().toISOString().slice(0, 10);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${allUrls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}
 </urlset>
 `;
 }
@@ -370,22 +369,22 @@ function robots() {
 
 function llms() {
   const apps = markets.map((m) => {
-    const head = `- [${m.region}](${BASE}/${m.id}/): ${m.appName} — iOS App Store id${m.appleId}`;
+    const head = `- [${m.region}](${BASE}/${m.id}/): ${m.appName} — [Google Play](${playUrl(m.id, m.countries[0].cc)})`;
     if (m.countries.length <= 1) return head;
     const subs = m.countries.map((c) => `  - [${c.name}](${BASE}/${m.id}/${c.cc}/)`).join('\n');
     return `${head}\n${subs}`;
   }).join('\n');
   return `# Realtor Finder
 
-> Free iOS apps to search real-estate listings by area and contact several agents
-> at once. No account, no sign-up, nothing stored on any server, no ads. Messages
-> are sent by the user from their own device. 14 regional apps, per-country pages.
+> Search real estate listings by area and contact agents using your own phone.
+> [Agent SMS: Contact Realtors for iPhone](${BASE}/unified/) is one app for 28 markets.
+> Android uses 14 regional apps on Google Play.
 
 ## Apps by region and country
 ${apps}
 
 ## Each app includes
-- A privacy policy (\`/<region>/privacy.html\`): no data collected, on-device only.
+- [Current advertising privacy policy](${BASE}/unified/ads-privacy.html).
 - Support & FAQ (\`/<region>/support.html\`): how it works, account/data/messaging questions.
 
 ## Contact
@@ -426,21 +425,36 @@ for (const m of markets) {
     await writeFile(new URL(`./${m.id}/${c.cc}/index.html`, out), page({
       m, title: `${m.appName} — ${c.name}`, desc: `${m.tagline} · ${c.name}. ${s.freeTail}`,
       body: countryBody(m, c), canonical: `${BASE}/${m.id}/${c.cc}/`, alt: lalt,
-      jsonld: [softwareLd({ m, name: `${m.appName} — ${c.name}`, desc: s.ldDesc(c.name), url: `${BASE}/${m.id}/${c.cc}/`, inLanguage: countryHreflang(m, c), areaServed: c.name })],
+      jsonld: [softwareLd({ m, name: `${m.appName} — ${c.name}`, desc: s.ldDesc(c.name), url: `${BASE}/${m.id}/${c.cc}/`, inLanguage: countryHreflang(m, c), areaServed: c.name, cc: c.cc })],
     }));
     urls.push(`${BASE}/${m.id}/${c.cc}/`);
     files += 1;
   }
 }
 // One consolidated iOS product; existing regional pages continue to serve Android users.
-const unified = { id: 'unified', lang: 'en', dir: 'ltr', appName: 'Agent Connect' };
+const unified = { id: 'unified', lang: 'en', dir: 'ltr', appName: 'Agent SMS: Contact Realtors' };
+const englishNames = new Intl.DisplayNames(['en'], { type: 'region' });
+const supportedMarkets = markets.flatMap(m => m.countries.map(c => ({
+  name: englishNames.of(c.cc.toUpperCase()),
+  url: `${BASE}/${m.id}/${c.cc}/`,
+}))).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const unifiedDescription = 'Find local real estate agents in 28 markets with Agent SMS for iPhone. Search listings by area and contact selected agents from your phone.';
+const supportedMarketLinks = supportedMarkets.map(({ name, url }) =>
+  `<li><a href="${url}">${esc(name)}</a></li>`
+).join('\n');
 const unifiedPages = {
-  'index.html': ['Agent Connect', `<h1>Agent Connect</h1>
-<p>Find property listings and contact local agents in one iPhone app. Choose from 28 supported countries and territories, then choose your interface language independently.</p>
-<p>Local sources, agent terminology and contact options adapt to your selected country. No account, ads or automatic message sending.</p>
-<p>The consolidated iOS app is being prepared for App Store review. Regional Android apps remain separate.</p>
-<h2>Supported countries and territories</h2><p>Argentina, Bahrain, Bosnia and Herzegovina, Cambodia, Colombia, Costa Rica, Dominican Republic, Egypt, El Salvador, Georgia, Guatemala, Honduras, Hong Kong, Kenya, Mexico, Myanmar, Nicaragua, Nigeria, Pakistan, Panama, Paraguay, Philippines, Qatar, Saudi Arabia, Sri Lanka, United Arab Emirates, Uruguay and Vietnam.</p>`],
-  'privacy.html': ['Privacy Policy — Agent Connect', `<h1>Privacy Policy — Agent Connect</h1><p>Updated 2026-10-24. Published by kahvilavalas. This policy covers the consolidated iOS app, bundle ID <code>com.kahvilavalas.realtorfinder.ka</code>, including its localized names such as Contactos Inmobiliarios.</p>
+  'index.html': [`${unified.appName} for iPhone`, `<h1>${unified.appName}</h1>
+<p class="tag">Find local real estate agents and contact them from your iPhone.</p>
+<p><a class="cta" href="https://apps.apple.com/app/id${iosAppId}">Download on the App Store</a> <a href="#markets">Choose your store region</a></p>
+<p>Search public property listings by city or area, choose the agents you want to contact, and open your phone or messaging app. Available contact options vary by market. You choose the recipients and send the message yourself.</p>
+<h2>One iPhone app for 28 markets</h2>
+<p>Switch the search country and interface language inside Agent SMS. Each market uses local listing sources and contact options.</p>
+<h2 id="markets">Choose your country or territory</h2>
+<p>Each page links to the same iPhone app in the local App Store and the regional Android app on Google Play.</p>
+<ul>${supportedMarketLinks}</ul>
+<h2>Pricing and ads</h2>
+<p>The app is free and requires no account. It includes banners and optional rewarded ads for additional searches. <a href="${BASE}/unified/ads-privacy.html">Read the advertising privacy policy</a>.</p>`],
+  'privacy.html': ['Privacy Policy — Agent Connect', `<h1>Privacy Policy — Agent Connect</h1><p><a href="${BASE}/unified/ads-privacy.html">Current privacy policy for Agent SMS</a>. This archived policy applies to older builds without ads.</p><p>Updated 2026-10-24. Published by kahvilavalas. This policy covers the consolidated iOS app, bundle ID <code>com.kahvilavalas.realtorfinder.ka</code>, including its localized names such as Contactos Inmobiliarios.</p>
 <h2>Data and preferences</h2><p>We do not operate an app backend that collects your personal information. The app saves only your chosen country and interface language on your device. It does not persist listing results or contact details, and it does not access your address book. Reinstalling the app resets its local preferences.</p>
 <h2>Location</h2><p>Location access is optional and is used to suggest a supported area when you request it. Coordinates may be processed by the operating system geocoding service to identify the area; they are not sent to us.</p>
 <h2>Third-party services</h2><p>Searches request public listings directly from property portals over HTTPS. These services receive normal network request information, such as your IP address and the area or search query sent to them, and operate under their own privacy policies.</p>
@@ -456,7 +470,7 @@ const unifiedPages = {
 <h2>Optional rewarded searches</h2><p>The first additional search is free. After that, watching a rewarded ad to completion grants two additional searches, including the current search. The app may search while the ad plays, but does not reveal the new results until the reward is earned and the ad closes. Closing without a reward retains the previous results. If an ad is unavailable, the current additional search continues free. Search credits and results are kept only in memory.</p>
 <h2>Your choices</h2><p>UMP displays required consent messages before advertising is requested. Where available, open the app privacy menu and choose Ad privacy choices to manage or withdraw choices. Consent settings may be stored on the device by Google. Device privacy controls also apply. Search and contact functions continue when ads cannot be loaded. Data deletion and other rights concerning Google's processing are explained in Google's privacy controls and policy; contact us for questions about this app.</p>
 <h2>Contact</h2><p><a href="mailto:${contactEmail}">${contactEmail}</a></p>`],
-  'support.html': ['Support — Agent Connect', `<h1>Support — Agent Connect</h1>
+  'support.html': [`Support — ${unified.appName}`, `<h1>Support — ${unified.appName}</h1>
 <ol><li>Choose your country and interface language, then tap Continue.</li><li>Choose a supported city or area. Some sources use a portal filter instead.</li><li>Review the results and tap a contact button to open your messaging or phone app. You send messages yourself.</li><li>Use the globe button to change your country or language. Previous results are cleared when the search screen changes.</li></ol>
 <h2>Settings and availability</h2><p>Your country and language preferences are saved on your device. Search results and contact details are not saved. No account is required. Some portals may be temporarily unavailable or restrict automated access; retry later or choose another supported area.</p>
 <h2>Contact support</h2><p>Email <a href="mailto:${contactEmail}">${contactEmail}</a> with your selected country, app version and a description of the problem. Do not include private messages or unnecessary contact details.</p>`],
@@ -464,7 +478,15 @@ const unifiedPages = {
 await mkdir(new URL('./unified/', out), { recursive: true });
 for (const [file, [title, body]] of Object.entries(unifiedPages)) {
   const canonical = `${BASE}/unified/${file === 'index.html' ? '' : file}`;
-  await writeFile(new URL(`./unified/${file}`, out), page({ m: unified, title, desc: title, body, canonical, alt: '' }));
+  await writeFile(new URL(`./unified/${file}`, out), page({ m: unified, title, desc: file === 'index.html' ? unifiedDescription : title, body, canonical, alt: '',
+    jsonld: file === 'index.html' ? [{
+      '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+      name: unified.appName, description: unifiedDescription,
+      applicationCategory: 'BusinessApplication', operatingSystem: 'iOS',
+      url: canonical, downloadUrl: `https://apps.apple.com/app/id${iosAppId}`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: ORG,
+    }] : undefined,
+  }));
   urls.push(canonical);
   files++;
 }

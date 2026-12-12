@@ -27,7 +27,9 @@ for (const m of markets) {
     const reg = `${langBase(m)}-${c.cc.toUpperCase()}`;
     assert.ok(cp.includes(`hreflang="${reg}" href="${BASE}/${m.id}/${c.cc}/"`), `${m.id}/${c.cc} self hreflang ${reg}`);
     assert.ok(cp.includes(`<link rel="canonical" href="${BASE}/${m.id}/${c.cc}/">`), `${m.id}/${c.cc} canonical`);
-    assert.ok(cp.includes(`id${m.appleId}`), `${m.id}/${c.cc} App Store link`);
+    assert.ok(cp.includes(`https://apps.apple.com/${c.cc}/app/id6820800716`), `${m.id}/${c.cc} unified iOS link`);
+    assert.ok(cp.includes(`https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${m.id}&amp;gl=${c.cc.toUpperCase()}`), `${m.id}/${c.cc} regional Android link`);
+    assert.deepEqual([...new Set(cp.match(/apps\.apple\.com\/[^" ]*?id\d+/g))], [`apps.apple.com/${c.cc}/app/id6820800716`]);
     assert.ok(cp.includes('"areaServed"') && cp.includes(c.name), `${m.id}/${c.cc} areaServed`);
   }
   // support FAQPage
@@ -39,17 +41,26 @@ const sm = await read('sitemap.xml');
 assert.equal((sm.match(/<loc>/g) || []).length, 1 + markets.length * 3 + countries + 4, 'sitemap url count');
 // llms.txt lists every app
 const ll = await read('llms.txt');
-for (const m of markets) assert.ok(ll.includes(`id${m.appleId}`), `llms.txt ${m.id}`);
+for (const m of markets) assert.ok(ll.includes(`com.kahvilavalas.realtorfinder.${m.id}&`), `llms.txt ${m.id}`);
 
 console.log(`ok: ${markets.length} markets, ${countries} country pages, build valid`);
 
 for (const file of ['index.html', 'privacy.html', 'support.html']) {
   const html = await read(`unified/${file}`);
-  assert.ok(html.includes('Agent Connect'));
-  assert.ok(html.includes('/unified/privacy.html'));
+  assert.ok(html.includes('/unified/ads-privacy.html'));
   assert.ok(!html.includes('undefined'));
 }
 assert.ok((await read('unified/privacy.html')).includes('country and interface language'));
+
+const promo = await read('unified/index.html');
+assert.ok(promo.includes('<h1>Agent SMS: Contact Realtors</h1>'));
+assert.ok(promo.includes('https://apps.apple.com/app/id6820800716'));
+assert.ok(promo.includes(`<link rel="canonical" href="${BASE}/unified/">`));
+assert.ok(sm.includes(`<loc>${BASE}/unified/</loc>`));
+assert.ok((await read('index.html')).includes('href="unified/"'));
+for (const m of markets) {
+  for (const { cc } of m.countries) assert.ok(promo.includes(`href="${BASE}/${m.id}/${cc}/"`));
+}
 
 const adPolicy = await read('unified/ads-privacy.html');
 assert.ok(adPolicy.includes('Agent SMS: Contact Realtors'));
