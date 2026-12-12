@@ -26,6 +26,9 @@ function checkLanding(html, cc = 'ke', iosOnly = false) {
     assert.ok(android.includes('Android') && !android.includes('iPhone'));
   }
   assert.doesNotMatch(html, /demo\.webp|class="avatar|name="agent"|<textarea/);
+  assert.doesNotMatch(html, /<select\b/);
+  assert.equal((html.match(/data-lang="/g) || []).length, Object.keys(labels).length + 1);
+  assert.ok(html.includes('href="https://larsien.github.io/boorini/"'));
   assert.equal((html.match(/data-code="/g) || []).length, 28);
   assert.ok(!html.includes('undefined'));
   assert.doesNotMatch(html, /href="(?:sms|smsto|tel):/);

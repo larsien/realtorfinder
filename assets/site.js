@@ -1,4 +1,4 @@
-import { labels, resolveLocale } from './locale.mjs';
+import { resolveLocale } from './locale.mjs';
 
 const current = new URL(location.href);
 const page = document.body.dataset.page;
@@ -9,7 +9,7 @@ const { cc, lang } = resolveLocale(Intl.DateTimeFormat().resolvedOptions().timeZ
 
 if (lang !== html.lang) {
   try {
-    const response = await fetch(new URL(`i18n/${page}${lang}.json`, import.meta.url));
+    const response = await fetch(new URL(`i18n/${page}${lang}.json?v=2`, import.meta.url));
     if (!response.ok) throw Error(response.status);
     const content = await response.json();
     const template = document.createElement('template');
@@ -26,19 +26,18 @@ if (lang !== html.lang) {
   }
 }
 
-const picker = document.querySelector('.locale select');
-for (const [value, name] of Object.entries(labels)) {
-  picker.add(new Option(name, value, false, html.lang === value));
+const languages = document.querySelector('.languages');
+languages.hidden = false;
+for (const a of languages.children) {
+  const choice = new URL(current);
+  choice.hash = '';
+  if (a.dataset.lang) choice.searchParams.set('lang', a.dataset.lang);
+  else choice.searchParams.delete('lang');
+  a.href = choice.href;
+  if (a.dataset.lang === html.lang) a.setAttribute('aria-current', 'true');
 }
-picker.onchange = () => {
-  if (picker.value) current.searchParams.set('lang', picker.value);
-  else current.searchParams.delete('lang');
-  location.assign(current);
-};
-picker.previousElementSibling.textContent = html.lang.split('-')[0].toUpperCase();
-picker.parentElement.hidden = false;
 if (manual === lang) {
-  for (const a of document.querySelectorAll('.regions a,.brand,footer a[href$="/unified/"]')) {
+  for (const a of document.querySelectorAll('.regions a[data-code],.brand,footer a[href$="/unified/"]')) {
     const link = new URL(a.href);
     link.searchParams.set('lang', lang);
     a.href = link.href;
@@ -55,9 +54,13 @@ if (android && (platform === 'android' || (platform !== 'ios' && /Android/i.test
 
 // A country URL always wins. Only the two global pages suggest a storefront.
 if (page === '' || page === 'unified/') {
-  const local = [...document.querySelectorAll('.regions a')].find(a => a.dataset.code === cc);
+  const local = [...document.querySelectorAll('.regions a[data-code]')].find(a => a.dataset.code === cc);
   for (const badge of document.querySelectorAll('[data-store]')) {
     badge.href = local ? local.dataset[badge.dataset.store] : '#markets';
+  }
+  if (cc === 'kr' || html.lang === 'ko') {
+    const korea = document.querySelector('.regions .boorini').cloneNode(true);
+    document.querySelector('.pitch').append(korea);
   }
   if (local) {
     const country = document.querySelector('.choose').cloneNode(true);
@@ -113,21 +116,23 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     link, url:link.href, search:normalize([link.textContent, link.dataset.local, link.dataset.code, aliases[link.dataset.code]].join(' '))
   }));
   const title = markets.querySelector('h2');
-  const heading = title.textContent;
+  const heading = document.querySelector('.locale').getAttribute('aria-label');
+  const choose = title.textContent;
   close.hidden = field.parentElement.hidden = false;
   close.onclick = () => dialog.close();
   field.oninput = () => {
     const q = normalize(field.value);
     for (const {link, search} of countries) link.hidden = !search.includes(q);
     markets.querySelector('[role=status]').hidden = links.some(link => !link.hidden);
-    list.scrollTop = 0;
   };
   function showMarkets(store) {
     const platform = {play:'Google Play', apple:'App Store'}[store];
-    title.textContent = platform ? platform + ' · ' + heading : heading;
-    for (const {link,url} of countries) link.href = platform ? link.dataset[store] : url;
+    languages.hidden = Boolean(platform);
+    title.textContent = platform ? platform + ' · ' + choose : heading;
+    for (const {link,url} of countries) link.href = (platform && link.dataset[store]) || url;
     field.value = '';
     dialog.showModal();
+    dialog.scrollTop = 0;
     field.oninput();
   }
   for (const a of document.querySelectorAll('a[href="#markets"]')) {
