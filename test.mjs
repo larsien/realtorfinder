@@ -1,6 +1,7 @@
 // Build check: run `node build.mjs` first, then `node test.mjs`.
 import { readFile, readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { labels, resolveLocale } from './assets/locale.mjs';
 
 const { baseUrl, markets } = JSON.parse(await readFile(new URL('./data/markets.json', import.meta.url)));
 const BASE = baseUrl.replace(/\/$/, '');
@@ -32,6 +33,38 @@ function checkLanding(html, cc = 'ke', iosOnly = false) {
     assert.ok(files.includes(file.split('?')[0]), file);
   }
 }
+let variants = 0;
+async function checkTranslations(path, original) {
+  assert.ok(original.includes(`data-page="${path}"`));
+  const originalLang = original.match(/<html lang="([^"]+)"/)[1];
+  const stores = html => html.match(/data-store="[^"]+" href="[^"]+"/g);
+  for (const lang of Object.keys(labels)) {
+    if (lang === originalLang) continue;
+    const {html,dir,lead} = JSON.parse(await read(`assets/i18n/${path}${lang}.json`));
+    assert.equal(dir, ['ar','ur'].includes(lang) ? 'rtl' : 'ltr');
+    assert.ok(html.includes(lead) && html.includes('class="locale"'));
+    assert.deepEqual(stores(html), stores(original), path + lang);
+    checkLanding(html, original.match(/screens\/(\w+)\.webp/)[1], path === 'unified/');
+    variants++;
+  }
+}
+
+const zones = {
+  'Asia/Seoul':'ko kr', 'America/Mexico_City':'es mx', 'America/Argentina/Salta':'es ar',
+  'Asia/Dubai':'ar ae', 'Asia/Tbilisi':'ka ge', 'Asia/Hong_Kong':'zh-Hant hk',
+  'Asia/Saigon':'vi vn', 'Asia/Ho_Chi_Minh':'vi vn', 'Asia/Yangon':'my mm', 'Asia/Rangoon':'my mm',
+  'Europe/Sarajevo':'bs ba', 'Asia/Karachi':'ur pk', 'Asia/Manila':'fil ph',
+  'Asia/Colombo':'si lk', 'Asia/Phnom_Penh':'km kh', 'Africa/Nairobi':'en ke'
+};
+for (const [zone,expected] of Object.entries(zones)) {
+  const [lang, cc] = expected.split(' ');
+  assert.deepEqual(resolveLocale(zone, ['en-US'], null, 'en'), {lang,cc});
+}
+assert.deepEqual(resolveLocale('Asia/Seoul', ['en'], 'es', 'en'), {cc:'kr',lang:'es'});
+assert.equal(resolveLocale('UTC', ['zh-HK'], null, 'en').lang, 'zh-Hant');
+assert.equal(resolveLocale('UTC', ['fr','ko'], '../ko', 'en').lang, 'ko');
+assert.equal(resolveLocale('UTC', ['fr'], '__proto__', 'es').lang, 'es');
+assert.equal(resolveLocale('UTC', [], null, 'en').lang, 'en');
 let countries = 0;
 
 for (const m of markets) {
@@ -41,6 +74,7 @@ for (const m of markets) {
 
   const hub = await read(`${m.id}/index.html`);
   checkLanding(hub, m.countries[0].cc);
+  await checkTranslations(`${m.id}/`, hub);
   // landing cluster on the hub: base lang + one per country + x-default -> hub
   assert.ok(hub.includes(`hreflang="${langBase(m)}" href="${BASE}/${m.id}/"`), `${m.id} hub generic hreflang`);
   const xdef = hub.match(/hreflang="x-default" href="([^"]+)"/)[1];
@@ -51,6 +85,10 @@ for (const m of markets) {
     countries += 1;
     const cp = await read(`${m.id}/${c.cc}/index.html`);
     checkLanding(cp, c.cc);
+    await checkTranslations(`${m.id}/${c.cc}/`, cp);
+    const region = resolveLocale('UTC', ['en-' + c.cc], null, 'en');
+    assert.equal(region.cc, c.cc);
+    assert.ok(Object.hasOwn(labels, region.lang));
     const reg = `${langBase(m)}-${c.cc.toUpperCase()}`;
     assert.ok(cp.includes(`hreflang="${reg}" href="${BASE}/${m.id}/${c.cc}/"`), `${m.id}/${c.cc} self hreflang ${reg}`);
     assert.ok(cp.includes(`<link rel="canonical" href="${BASE}/${m.id}/${c.cc}/">`), `${m.id}/${c.cc} canonical`);
@@ -80,6 +118,8 @@ assert.ok((await read('unified/privacy.html')).includes('country and interface l
 const promo = await read('unified/index.html');
 const home = await read('index.html');
 checkLanding(home);
+await checkTranslations('', home);
+await checkTranslations('unified/', promo);
 checkLanding(promo, 'ke', true);
 assert.ok(promo.includes('<title>Agent SMS: Contact Realtors for iPhone</title>'));
 assert.ok(home.includes('data-store="play" href="#markets"'));
@@ -115,4 +155,4 @@ for (const url of pages) {
   assert.doesNotMatch(html, /noindex|undefined/);
   for (const [,data] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(data);
 }
-console.log(`ok: ${markets.length} markets, ${countries} country pages, ${pages.length} canonical URLs`);
+console.log(`ok: ${markets.length} markets, ${countries} country pages, ${pages.length} canonical URLs, ${variants} translations`);

@@ -6,7 +6,9 @@
 // JSON-LD, so Google and AI engines index & cite every country and language.
 //
 // Bodies/FAQ/nav/privacy/support are localized per base language via STR (en/es/vi/zh/ar/bs);
-// en is the fallback for the English markets (ph/kh/mm/lk/pk/af/ka). The root picker stays English.
+// Promotional pages can also load a language variant without changing the public URL.
+import { translations } from './data/translations.mjs';
+import { labels } from './assets/locale.mjs';
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 
 const { baseUrl, contactEmail, markets } = JSON.parse(
@@ -24,6 +26,7 @@ const countryHreflang = (m, c) => `${langBase(m)}-${c.cc.toUpperCase()}`;
 
 // --- UI/body strings per base language. en is the fallback; ph/kh/mm/lk/pk/af/ka use it. ---
 const STR = {
+  ...translations,
   en: {
     cta: 'Download on the App Store',
     title: ['Find local agents.', 'Send one text.'],
@@ -260,22 +263,19 @@ const icon = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/><
 const sprite = (await readFile(new URL('icons.svg', assets), 'utf8')).replace('<svg ', '<svg hidden aria-hidden="true" style="display:none" ');
 const brand = `<a class="brand" dir="ltr" href="${BASE}/"><img width="42" height="42" src="${asset('app-icon.png')}" alt="">Agent SMS</a>`;
 
+const automatic = {
+  en:'Automatic', es:'Automático', ar:'تلقائي', bs:'Automatski', fil:'Awtomatiko', ka:'ავტომატურად',
+  km:'ស្វ័យប្រវត្តិ', ko:'자동 선택', my:'အလိုအလျောက်', si:'ස්වයංක්‍රීය', ur:'خودکار', vi:'Tự động', 'zh-Hant':'自動'
+};
+const languageNames = {
+  en:'Language', es:'Idioma', ar:'اللغة', bs:'Jezik', fil:'Wika', ka:'ენა', km:'ភាសា',
+  ko:'언어', my:'ဘာသာစကား', si:'භාෂාව', ur:'زبان', vi:'Ngôn ngữ', 'zh-Hant':'語言'
+};
+
 function page({ m, title, desc, body, canonical, alt, jsonld, promo = false }) {
   const s = tr(m);
   const support = `${BASE}/${m.id}/support.html`;
-  return `<!doctype html>
-<html lang="${m.lang}" dir="${m.dir}">
-<head>
-${head({ m, title, desc, canonical, alt, jsonld })}
-<link rel="icon" href="${asset('app-icon.png')}">
-<link rel="stylesheet" href="${asset('site.css')}?v=2">
-${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
-<link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-<script defer src="${asset('site.js')}?v=3"></script>` : ''}
-</head>
-<body>
-${promo ? sprite : ''}
-<header><div class="wrap bar">
+  const content = `<header><div class="wrap bar">
   ${brand}
   ${promo ? `<nav id="navigation">
     <a href="#how">${s.howH}</a>
@@ -283,7 +283,8 @@ ${promo ? sprite : ''}
     <a href="#faq">${s.faqH}</a>
     <a href="${support}">${s.navSupport}</a>
   </nav>
-  <a class="button" href="#download">${icon('download-simple')}${s.get}</a>
+  <label class="locale" hidden dir="ltr">${icon('globe-hemisphere-west')}<span></span><select aria-label="${languageNames[m.lang]}"><option value="">${automatic[m.lang]}</option></select></label>
+  <a class="button" href="#download" aria-label="${s.get}">${icon('download-simple')}${s.get}</a>
   <button class="menu" hidden aria-expanded="false" aria-controls="navigation" aria-label="${s.menu}">${icon('list')}${icon('x')}</button>`
     : `<a href="${BASE}/${m.id}/">${esc(s.navHome)}</a>`}
 </div></header>
@@ -299,7 +300,22 @@ ${body}
     <a href="${support}">${s.navSupport}</a>
   </nav>
   <div class="credits"><span dir="ltr">© 2026 kahvilavalas</span><a href="mailto:${contactEmail}">${contactEmail}</a></div>
-</div></footer>
+</div></footer>`;
+  if (promo === 'fragment') return content;
+  return `<!doctype html>
+<html lang="${m.lang}" dir="${m.dir}">
+<head>
+${head({ m, title, desc, canonical, alt, jsonld })}
+<link rel="icon" href="${asset('app-icon.png')}">
+<link rel="stylesheet" href="${asset('site.css')}?v=3">
+${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
+<link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="${asset('locale.mjs')}">
+<script type="module" src="${asset('site.js')}?v=4"></script>` : ''}
+</head>
+<body${promo ? ` data-page="${canonical.slice(BASE.length + 1)}"` : ''}>
+${promo ? sprite : ''}
+${content}
 </body>
 </html>
 `;
@@ -309,8 +325,8 @@ function storeLinks(m, cc) {
   const lang = langBase(m);
   const apple = cc ? appUrl(cc) : m.id === 'unified' ? `https://apps.apple.com/app/id${iosAppId}` : '#markets';
   return `<div class="stores">
-    <a data-store="apple" href="${apple}"><img src="${asset(`apple-${['es','vi','zh'].includes(lang) ? lang : 'en'}.svg`)}" alt="${tr(m).cta}"></a>
-    <a data-store="play" href="${cc ? esc(playUrl(m.id, cc)) : '#markets'}"><img src="${asset(`play-${lang === 'bs' ? 'en' : lang}.png`)}" alt="Google Play"></a>
+    <a data-store="apple" href="${apple}"><img src="${asset(`apple-${['es','vi','zh'].includes(lang) ? lang : 'en'}.svg`)}" alt="${tr(m).cta || `App Store · ${tr(m).get}`}"></a>
+    <a data-store="play" href="${cc ? esc(playUrl(m.id, cc)) : '#markets'}"><img src="${asset(`play-${['ar','es','vi','zh'].includes(lang) ? lang : 'en'}.png`)}" alt="Google Play"></a>
   </div>`;
 }
 
@@ -352,22 +368,26 @@ function promoBody(m, country, ios = false) {
   const s = tr(m);
   const global = m.id === 'unified';
   const cc = country?.cc ?? (m.countries?.length === 1 ? m.countries[0].cc : null);
-  const local = country?.name ?? (cc ? m.countries[0].name : m.region);
-  const title = ios ? ['Text local agents.', 'On your iPhone.'] : s.title;
-  const lead = ios ? 'Search property listings in 28 countries and regions. Choose your agents and text them together from your iPhone.' : s.lead;
-  const help = global ? [
+  const names = new Intl.DisplayNames([m.lang], { type:'region' });
+  const local = cc ? names.of(cc.toUpperCase()) : m.region;
+  const english = m.lang === 'en';
+  const title = ios && english ? ['Text local agents.', 'On your iPhone.'] : s.title;
+  const lead = ios && english ? 'Search property listings in 28 countries and regions. Choose your agents and text them together from your iPhone.' : s.lead;
+  const help = s.promoFaq ?? (global && english ? [
     ['Where do the contacts come from?', 'The app finds contact details in public property listings for your area. The screenshot shows sample listings with masked phone numbers. We don’t verify agent credentials or property availability.'],
     ['Will the app send messages for me?', 'No. You choose the recipients, review the numbers in your messaging app and tap Send yourself. Carrier charges may apply.'],
     s.options,
     ['Is it free to use?', 'The app is free to download, with banner ads and no sign-up. The first extra search is free. Watching an optional rewarded ad unlocks two more searches.'],
     ['What happens to my search results?', s.stored],
-  ] : faq(m,local);
+  ] : faq(m,local).filter((_,i) => !global || i !== 4));
+  const downloadTitle = ios ? (english ? unified.appName : 'Agent SMS · iPhone')
+    : english ? 'Get Agent SMS' : `Agent SMS · ${s.get}`;
   const badges = storeLinks(m,cc);
   const exampleCountry = cc ?? m.countries?.[0].cc ?? 'ke';
   return `<section class="hero"><div class="wrap split">
     <div class="pitch">
       ${global ? `<div class="eyeline">${icon('shield-check')}${s.free} <span>·</span> ${s.signup}</div>` :
-        `<a class="eyeline" href="#markets">${icon('map-pin')}${esc(local)}${icon('caret-down')}</a>`}
+        `<a class="eyeline" href="#markets">${icon('map-pin')}${esc(!cc && m.countries.length > 2 ? s.chooseCountry : local)}${icon('caret-down')}</a>`}
       <h1>${title[0]} <strong>${title[1]}</strong></h1>
       <p>${lead}</p>
       ${badges}
@@ -383,17 +403,17 @@ function promoBody(m, country, ios = false) {
     </li>`).join('')}</ol>
   </section>
   <section class="faq" id="faq"><div class="wrap">
-    <div><h2>${global ? 'Common questions' : s.faqH}</h2>
+    <div><h2>${global && english ? 'Common questions' : s.faqH}</h2>
       <a href="${BASE}/${m.id}/support.html">${s.navSupport}${icon('caret-right')}</a>
       <a href="${BASE}/unified/ads-privacy.html">${s.navPrivacy}${icon('caret-right')}</a>
     </div>
     <div>${help.map(([q,a]) => `<details><summary>${esc(q)}${icon('plus')}${icon('minus')}</summary><p>${esc(a)}</p></details>`).join('')}</div>
   </div></section>
   <section class="wrap download" id="download">
-    <h2>${global ? (ios ? unified.appName : 'Get Agent SMS') : esc(m.appName)}</h2>
+    <h2>${global ? downloadTitle : esc(m.appName)}</h2>
     <p>${s.stores}</p>
     ${badges}
-    <a class="choose" href="#markets">${icon('globe-hemisphere-west')}${s.chooseCountry}${icon('caret-down')}</a>
+    <a class="choose" href="#markets">${icon('globe-hemisphere-west')}<span>${s.chooseCountry}</span>${icon('caret-down')}</a>
   </section>
   ${directory(m,cc)}`;
 }
@@ -499,6 +519,24 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(assets, new URL('assets/', out), { recursive: true });
 
+// The browser fetches only one local fragment, with the same store links as the canonical page.
+async function variants(path, market, country, ios = false) {
+  const dir = new URL(`assets/i18n/${path}`, out);
+  await mkdir(dir, { recursive:true });
+  for (const lang of Object.keys(labels)) {
+    if (lang === market.lang) continue;
+    const m = { ...market, lang, dir: ['ar','ur'].includes(lang) ? 'rtl' : 'ltr' };
+    if (!country && m.countries?.length > 1) {
+      const names = new Intl.DisplayNames([lang], { type:'region' });
+      m.region = new Intl.ListFormat(lang).format(m.countries.map(c => names.of(c.cc.toUpperCase())));
+    }
+    const html = page({ m, promo:'fragment', body:promoBody(m, country, ios) });
+    await writeFile(new URL(lang + '.json', dir), JSON.stringify({html, dir:m.dir, lead:tr(m).lead}));
+  }
+}
+
+await variants('', unified);
+await variants('unified/', unified, null, true);
 const urls = [`${BASE}/`];
 let files = 0;
 for (const m of markets) {
@@ -506,6 +544,7 @@ for (const m of markets) {
   const lalt = landingAlternates(m);
   await mkdir(new URL(`./${m.id}/`, out), { recursive: true });
   // market hub
+  await variants(`${m.id}/`, m);
   await writeFile(new URL(`./${m.id}/index.html`, out), page({
     m, title: m.appName, desc: `${m.tagline} — ${m.region}. ${s.freeTail}`,
     promo: true, body: promoBody(m), canonical: `${BASE}/${m.id}/`, alt: lalt,
@@ -524,6 +563,7 @@ for (const m of markets) {
   files += 3;
   // per-country landing pages
   for (const c of m.countries) {
+    await variants(`${m.id}/${c.cc}/`, m, c);
     await mkdir(new URL(`./${m.id}/${c.cc}/`, out), { recursive: true });
     await writeFile(new URL(`./${m.id}/${c.cc}/index.html`, out), page({
       m, title: `${m.appName} — ${c.name}`, desc: `${m.tagline} · ${c.name}. ${s.freeTail}`,

@@ -1,9 +1,73 @@
+import { labels, resolveLocale } from './locale.mjs';
+
+const current = new URL(location.href);
+const page = document.body.dataset.page;
+const html = document.documentElement;
+const manual = current.searchParams.get('lang');
+const { cc, lang } = resolveLocale(Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+  navigator.languages || [navigator.language], manual, html.lang);
+
+if (lang !== html.lang) {
+  try {
+    const response = await fetch(new URL(`i18n/${page}${lang}.json`, import.meta.url));
+    if (!response.ok) throw Error(response.status);
+    const content = await response.json();
+    const template = document.createElement('template');
+    template.innerHTML = content.html;
+    for (const tag of ['header', 'main', 'footer']) {
+      document.querySelector(tag).replaceWith(template.content.querySelector(tag));
+    }
+    html.lang = lang;
+    html.dir = content.dir;
+    document.title = 'Agent SMS | ' + document.querySelector('h1').textContent;
+    document.querySelector('meta[name="description"]').content = content.lead;
+  } catch (error) {
+    console.warn('Using the original page language', error);
+  }
+}
+
+const picker = document.querySelector('.locale select');
+for (const [value, name] of Object.entries(labels)) {
+  picker.add(new Option(name, value, false, html.lang === value));
+}
+picker.onchange = () => {
+  if (picker.value) current.searchParams.set('lang', picker.value);
+  else current.searchParams.delete('lang');
+  location.assign(current);
+};
+picker.previousElementSibling.textContent = html.lang.split('-')[0].toUpperCase();
+picker.parentElement.hidden = false;
+if (manual === lang) {
+  for (const a of document.querySelectorAll('.regions a,.brand,footer a[href$="/unified/"]')) {
+    const link = new URL(a.href);
+    link.searchParams.set('lang', lang);
+    a.href = link.href;
+  }
+}
+
 // Keep the iPhone-specific page on iOS. Explicit links let visitors preview either platform.
 const android = document.getElementById('android-screen');
-const platform = new URLSearchParams(location.search).get('platform');
+const platform = current.searchParams.get('platform');
 if (android && (platform === 'android' || (platform !== 'ios' && /Android/i.test(navigator.userAgent)))) {
   document.querySelector('.zoom').remove();
   document.querySelector('.screenshot').replaceWith(android.content);
+}
+
+// A country URL always wins. Only the two global pages suggest a storefront.
+if (page === '' || page === 'unified/') {
+  const local = [...document.querySelectorAll('.regions a')].find(a => a.dataset.code === cc);
+  for (const badge of document.querySelectorAll('[data-store]')) {
+    badge.href = local ? local.dataset[badge.dataset.store] : '#markets';
+  }
+  if (local) {
+    const country = document.querySelector('.choose').cloneNode(true);
+    country.className = 'eyeline';
+    country.querySelector('span').textContent = local.querySelector('span').textContent;
+    document.querySelector('.eyeline').replaceWith(country);
+    const screen = document.querySelector('.screenshot');
+    screen.href = screen.href.replace(/\w+\.webp$/, cc + '.webp');
+    for (const img of document.querySelectorAll('.screenshot img,.zoom img')) img.src = screen.href;
+  }
 }
 
 // The full screenshot also opens as a normal image if dialogs are unavailable.
