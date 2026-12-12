@@ -7,6 +7,19 @@ const BASE = baseUrl.replace(/\/$/, '');
 const dist = new URL('./dist/', import.meta.url);
 const read = (p) => readFile(new URL(p, dist), 'utf8');
 const langBase = (m) => m.lang.split('-')[0];
+const files = await readdir(new URL('assets/',dist));
+function checkLanding(html) {
+  for (const id of ['how', 'faq', 'markets', 'download', 'preview', 'draft']) {
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
+  assert.equal((html.match(/name="agent"/g) || []).length, 4);
+  assert.equal((html.match(/data-code="/g) || []).length, 28);
+  assert.ok(!html.includes('undefined'));
+  assert.doesNotMatch(html, /href="(?:sms|smsto|tel):/);
+  for (const [,file] of html.matchAll(/(?:src|href)="[^"]*?\/assets\/([^"]+)"/g)) {
+    assert.ok(files.includes(file), file);
+  }
+}
 let countries = 0;
 
 for (const m of markets) {
@@ -15,6 +28,7 @@ for (const m of markets) {
   for (const f of ['index.html', 'privacy.html', 'support.html']) assert.ok(entries.includes(f), `${m.id}/${f}`);
 
   const hub = await read(`${m.id}/index.html`);
+  checkLanding(hub);
   // landing cluster on the hub: base lang + one per country + x-default -> hub
   assert.ok(hub.includes(`hreflang="${langBase(m)}" href="${BASE}/${m.id}/"`), `${m.id} hub generic hreflang`);
   const xdef = hub.match(/hreflang="x-default" href="([^"]+)"/)[1];
@@ -24,11 +38,12 @@ for (const m of markets) {
   for (const c of m.countries) {
     countries += 1;
     const cp = await read(`${m.id}/${c.cc}/index.html`);
+    checkLanding(cp);
     const reg = `${langBase(m)}-${c.cc.toUpperCase()}`;
     assert.ok(cp.includes(`hreflang="${reg}" href="${BASE}/${m.id}/${c.cc}/"`), `${m.id}/${c.cc} self hreflang ${reg}`);
     assert.ok(cp.includes(`<link rel="canonical" href="${BASE}/${m.id}/${c.cc}/">`), `${m.id}/${c.cc} canonical`);
-    assert.ok(cp.includes(`https://apps.apple.com/${c.cc}/app/id6820800716`), `${m.id}/${c.cc} unified iOS link`);
-    assert.ok(cp.includes(`https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${m.id}&amp;gl=${c.cc.toUpperCase()}`), `${m.id}/${c.cc} regional Android link`);
+    assert.ok(cp.includes(`data-store="apple" href="https://apps.apple.com/${c.cc}/app/id6820800716`), `${m.id}/${c.cc} unified iOS link`);
+    assert.ok(cp.includes(`data-store="play" href="https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${m.id}&amp;gl=${c.cc.toUpperCase()}`), `${m.id}/${c.cc} regional Android link`);
     assert.deepEqual([...new Set(cp.match(/apps\.apple\.com\/[^" ]*?id\d+/g))], [`apps.apple.com/${c.cc}/app/id6820800716`]);
     assert.ok(cp.includes('"areaServed"') && cp.includes(c.name), `${m.id}/${c.cc} areaServed`);
   }
@@ -43,8 +58,6 @@ assert.equal((sm.match(/<loc>/g) || []).length, 1 + markets.length * 3 + countri
 const ll = await read('llms.txt');
 for (const m of markets) assert.ok(ll.includes(`com.kahvilavalas.realtorfinder.${m.id}&`), `llms.txt ${m.id}`);
 
-console.log(`ok: ${markets.length} markets, ${countries} country pages, build valid`);
-
 for (const file of ['index.html', 'privacy.html', 'support.html']) {
   const html = await read(`unified/${file}`);
   assert.ok(html.includes('/unified/ads-privacy.html'));
@@ -53,13 +66,24 @@ for (const file of ['index.html', 'privacy.html', 'support.html']) {
 assert.ok((await read('unified/privacy.html')).includes('country and interface language'));
 
 const promo = await read('unified/index.html');
-assert.ok(promo.includes('<h1>Agent SMS: Contact Realtors</h1>'));
+const home = await read('index.html');
+checkLanding(home);
+checkLanding(promo);
+assert.ok(promo.includes('<title>Agent SMS: Contact Realtors for iPhone</title>'));
+assert.ok(home.includes('data-store="play" href="#markets"'));
+assert.ok(home.includes('href="https://apps.apple.com/app/id6820800716"'));
 assert.ok(promo.includes('https://apps.apple.com/app/id6820800716'));
 assert.ok(promo.includes(`<link rel="canonical" href="${BASE}/unified/">`));
 assert.ok(sm.includes(`<loc>${BASE}/unified/</loc>`));
-assert.ok((await read('index.html')).includes('href="unified/"'));
+assert.ok(home.includes(`href="${BASE}/unified/"`));
 for (const m of markets) {
-  for (const { cc } of m.countries) assert.ok(promo.includes(`href="${BASE}/${m.id}/${cc}/"`));
+  for (const { cc } of m.countries) {
+    for (const doc of [home,promo]) {
+      const item = doc.match(new RegExp(`<a [^>]*data-code="${cc}"[^>]*>`))[0];
+      assert.ok(item.includes(`href="${BASE}/${m.id}/${cc}/"`));
+      assert.ok(item.includes(`data-play="https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${m.id}&amp;gl=${cc.toUpperCase()}"`));
+    }
+  }
 }
 
 const adPolicy = await read('unified/ads-privacy.html');
@@ -70,3 +94,13 @@ assert.ok(adPolicy.includes('search while the ad plays'));
 assert.ok(adPolicy.includes('loading screens'));
 assert.ok(adPolicy.includes('Non-personalized ads still involve data processing'));
 assert.ok(adPolicy.includes('Ad privacy choices'));
+
+const pages = [...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+assert.equal(new Set(pages).size, pages.length);
+for (const url of pages) {
+  const html = await read(url.slice(BASE.length + 1) + (url.endsWith('/') ? 'index.html' : ''));
+  assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
+  assert.doesNotMatch(html, /noindex|undefined/);
+  for (const [,data] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(data);
+}
+console.log(`ok: ${markets.length} markets, ${countries} country pages, ${pages.length} canonical URLs`);
