@@ -16,7 +16,6 @@ const { baseUrl, contactEmail, markets } = JSON.parse(
 );
 const BASE = baseUrl.replace(/\/$/, '');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const boorini = new URL('/boorini/', BASE).href;
 const iosAppId = '6820800716';
 const appUrl = (cc) => `https://apps.apple.com/${cc}/app/id${iosAppId}`;
 const playUrl = (market, cc) => `https://play.google.com/store/apps/details?id=com.kahvilavalas.realtorfinder.${market}&gl=${cc.toUpperCase()}`;
@@ -266,11 +265,11 @@ const brand = `<a class="brand" dir="ltr" href="${BASE}/"><img width="42" height
 
 const automatic = {
   en:'Automatic', es:'Automático', ar:'تلقائي', bs:'Automatski', fil:'Awtomatiko', ka:'ავტომატურად',
-  km:'ស្វ័យប្រវត្តិ', ko:'자동 선택', my:'အလိုအလျောက်', si:'ස්වයංක්‍රීය', ur:'خودکار', vi:'Tự động', 'zh-Hant':'自動'
+  km:'ស្វ័យប្រវត្តិ', my:'အလိုအလျောက်', si:'ස්වයංක්‍රීය', ur:'خودکار', vi:'Tự động', 'zh-Hant':'自動'
 };
 const languageNames = {
   en:'Language', es:'Idioma', ar:'اللغة', bs:'Jezik', fil:'Wika', ka:'ენა', km:'ភាសា',
-  ko:'언어', my:'ဘာသာစကား', si:'භාෂාව', ur:'زبان', vi:'Ngôn ngữ', 'zh-Hant':'語言'
+  my:'ဘာသာစကား', si:'භාෂාව', ur:'زبان', vi:'Ngôn ngữ', 'zh-Hant':'語言'
 };
 
 function page({ m, title, desc, body, canonical, alt, jsonld, promo = false }) {
@@ -280,15 +279,19 @@ function page({ m, title, desc, body, canonical, alt, jsonld, promo = false }) {
   ${brand}
   ${promo ? `<nav id="navigation">
     <a href="#how">${s.howH}</a>
-    <a href="#markets">${s.countries}</a>
     <a href="#faq">${s.faqH}</a>
     <a href="${support}">${s.navSupport}</a>
   </nav>
-  <a class="locale" href="#markets" aria-label="${languageNames[m.lang]} · ${s.countries}">${icon('globe-hemisphere-west')}<span dir="ltr">${langBase(m).toUpperCase()}</span></a>
+  <a class="locale" href="#markets" aria-label="${s.chooseCountry}">${icon('globe-hemisphere-west')}<span>${s.countries}</span></a>
   <a class="button" href="#download" aria-label="${s.get}">${icon('download-simple')}${s.get}</a>
   <button class="menu" hidden aria-expanded="false" aria-controls="navigation" aria-label="${s.menu}">${icon('list')}${icon('x')}</button>`
     : `<a href="${BASE}/${m.id}/">${esc(s.navHome)}</a>`}
-</div></header>
+</div>
+${promo ? `<nav class="wrap languages" aria-label="${languageNames[m.lang]}" dir="ltr">
+  ${Object.entries(labels).map(([code,label]) => `<a href="?lang=${code}" data-lang="${code}" lang="${code}" dir="auto"${code === m.lang ? ' aria-current="true"' : ''}>${label}</a>`).join('')}
+  <a href="?" data-lang="" dir="auto">${automatic[m.lang]}</a>
+</nav>` : ''}
+</header>
 <main${promo ? '' : ' class="article"'}>
 ${body}
 </main>
@@ -308,11 +311,11 @@ ${body}
 <head>
 ${head({ m, title, desc, canonical, alt, jsonld })}
 <link rel="icon" href="${asset('app-icon.png')}">
-<link rel="stylesheet" href="${asset('site.css')}?v=4">
+<link rel="stylesheet" href="${asset('site.css')}?v=5">
 ${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
 <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="${asset('locale.mjs')}">
-<script type="module" src="${asset('site.js')}?v=6"></script>` : ''}
+<link rel="modulepreload" href="${asset('locale.mjs')}?v=2">
+<script type="module" src="${asset('site.js')}?v=7"></script>` : ''}
 </head>
 <body${promo ? ` data-page="${canonical.slice(BASE.length + 1)}"` : ''}>
 ${promo ? sprite : ''}
@@ -326,8 +329,8 @@ function storeLinks(m, cc) {
   const lang = langBase(m);
   const apple = cc ? appUrl(cc) : m.id === 'unified' ? `https://apps.apple.com/app/id${iosAppId}` : '#markets';
   return `<div class="stores">
-    <a data-store="apple" href="${apple}"><img src="${asset(`apple-${['es','vi','zh','ko'].includes(lang) ? lang : 'en'}.svg`)}" alt="${tr(m).cta || `App Store · ${tr(m).get}`}"></a>
-    <a data-store="play" href="${cc ? esc(playUrl(m.id, cc)) : '#markets'}"><img src="${asset(`play-${['ar','es','vi','zh','ko'].includes(lang) ? lang : 'en'}.png`)}" alt="Google Play"></a>
+    <a data-store="apple" href="${apple}"><img src="${asset(`apple-${['es','vi','zh'].includes(lang) ? lang : 'en'}.svg`)}" alt="${tr(m).cta || `App Store · ${tr(m).get}`}"></a>
+    <a data-store="play" href="${cc ? esc(playUrl(m.id, cc)) : '#markets'}"><img src="${asset(`play-${['ar','es','vi','zh'].includes(lang) ? lang : 'en'}.png`)}" alt="Google Play"></a>
   </div>`;
 }
 
@@ -357,14 +360,9 @@ function directory(m, cc) {
     <div class="chooser-title"><h2 id="choose">${s.chooseCountry}</h2>
       <button hidden aria-label="${s.close}">${icon('x')}</button>
     </div>
-    <div class="languages" hidden role="group" aria-label="${languageNames[m.lang]}">
-      <a href="?" data-lang="">${automatic[m.lang]}</a>
-      ${Object.entries(labels).map(([code,label]) => `<a href="?lang=${code}" data-lang="${code}" lang="${code}" dir="auto">${label}</a>`).join('')}
-    </div>
     <div class="filter" hidden>${icon('magnifying-glass')}<input type="search" aria-labelledby="choose" placeholder="${s.chooseCountry}"></div>
     <p role="status" hidden>${s.empty}</p>
     <div class="regions">
-      <a class="boorini" href="${boorini}" data-local="한국 대한민국 부린이 KR South Korea Boorini"><img width="24" height="24" alt="" src="${boorini}boorini.png"><span>${esc(names.of('KR'))} · <b lang="ko">부린이</b></span>${icon('caret-right')}</a>
     ${items.map(({ name, local, cc, id }) => `<a href="${BASE}/${id}/${cc}/" data-code="${cc}" data-local="${esc(local)}" ${chooseStore ? `data-apple="${appUrl(cc)}" data-play="${esc(playUrl(id,cc))}"` : ''}><span>${esc(name)}</span>${icon('caret-right')}</a>`).join('\n')}
     </div>
   </section>`;
@@ -507,9 +505,6 @@ function llms() {
 > Search real estate listings by area and contact agents using your own phone.
 > [Agent SMS: Contact Realtors for iPhone](${BASE}/unified/) is one app for 28 markets.
 > Android uses 14 regional apps on Google Play.
-
-## Separate Korean app
-- [부린이](${boorini}) — Korea only, with its own iPhone and Android apps.
 
 ## Apps by region and country
 ${apps}

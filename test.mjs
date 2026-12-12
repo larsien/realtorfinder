@@ -27,8 +27,12 @@ function checkLanding(html, cc = 'ke', iosOnly = false) {
   }
   assert.doesNotMatch(html, /demo\.webp|class="avatar|name="agent"|<textarea/);
   assert.doesNotMatch(html, /<select\b/);
-  assert.equal((html.match(/data-lang="/g) || []).length, Object.keys(labels).length + 1);
-  assert.ok(html.includes('href="https://larsien.github.io/boorini/"'));
+  const header = html.match(/<header>([\s\S]*?)<\/header>/)[1];
+  const chips = header.match(/<nav class="wrap languages"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...chips.matchAll(/data-lang="([^"]*)"/g)].map(m => m[1]), [...Object.keys(labels), '']);
+  assert.equal(chips.match(/aria-current="true"/g)?.length, 1);
+  assert.doesNotMatch(html, /boorini|부린이|한국어|South Korea|data-code="kr"|lang="ko"|lang=ko/i);
+  assert.ok(!html.slice(html.indexOf('<main>')).includes('data-lang='));
   assert.equal((html.match(/data-code="/g) || []).length, 28);
   assert.ok(!html.includes('undefined'));
   assert.doesNotMatch(html, /href="(?:sms|smsto|tel):/);
@@ -45,7 +49,7 @@ async function checkTranslations(path, original) {
     if (lang === originalLang) continue;
     const {html,dir,lead} = JSON.parse(await read(`assets/i18n/${path}${lang}.json`));
     assert.equal(dir, ['ar','ur'].includes(lang) ? 'rtl' : 'ltr');
-    assert.ok(html.includes(lead) && html.includes('class="locale"'));
+    assert.ok(html.includes(lead) && html.includes(`lang="${lang}" dir="auto" aria-current="true"`));
     assert.deepEqual(stores(html), stores(original), path + lang);
     checkLanding(html, original.match(/screens\/(\w+)\.webp/)[1], path === 'unified/');
     variants++;
@@ -53,7 +57,7 @@ async function checkTranslations(path, original) {
 }
 
 const zones = {
-  'Asia/Seoul':'ko kr', 'America/Mexico_City':'es mx', 'America/Argentina/Salta':'es ar',
+  'America/Mexico_City':'es mx', 'America/Argentina/Salta':'es ar',
   'Asia/Dubai':'ar ae', 'Asia/Tbilisi':'ka ge', 'Asia/Hong_Kong':'zh-Hant hk',
   'Asia/Saigon':'vi vn', 'Asia/Ho_Chi_Minh':'vi vn', 'Asia/Yangon':'my mm', 'Asia/Rangoon':'my mm',
   'Europe/Sarajevo':'bs ba', 'Asia/Karachi':'ur pk', 'Asia/Manila':'fil ph',
@@ -63,9 +67,12 @@ for (const [zone,expected] of Object.entries(zones)) {
   const [lang, cc] = expected.split(' ');
   assert.deepEqual(resolveLocale(zone, ['en-US'], null, 'en'), {lang,cc});
 }
-assert.deepEqual(resolveLocale('Asia/Seoul', ['en'], 'es', 'en'), {cc:'kr',lang:'es'});
+assert.deepEqual(resolveLocale('Asia/Seoul', ['ko-KR'], 'ko', 'en'), {cc:undefined,lang:'en'});
+assert.deepEqual(resolveLocale('Asia/Seoul', ['ko-KR'], 'es', 'en'), {cc:undefined,lang:'es'});
+assert.equal(Object.keys(labels).length,12);
+assert.doesNotMatch(await read('llms.txt'), /boorini|부린이|Korea/i);
 assert.equal(resolveLocale('UTC', ['zh-HK'], null, 'en').lang, 'zh-Hant');
-assert.equal(resolveLocale('UTC', ['fr','ko'], '../ko', 'en').lang, 'ko');
+assert.equal(resolveLocale('UTC', ['fr','es'], '../ko', 'en').lang, 'es');
 assert.equal(resolveLocale('UTC', ['fr'], '__proto__', 'es').lang, 'es');
 assert.equal(resolveLocale('UTC', [], null, 'en').lang, 'en');
 let countries = 0;

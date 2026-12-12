@@ -36,12 +36,26 @@ nav a:hover{color:var(--blue)}
 .button:hover{background:#084abc}
 .button:disabled{background:#d7dfec;color:#40506b;cursor:default}
 .button:hover,.brand:hover,.stores a:hover{text-decoration:none}
-.locale,.boorini{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.92rem;font-weight:650}
-.locale{padding-inline:5px}
-.boorini img{border-radius:6px}
-.pitch .boorini{margin-top:16px;width:fit-content}
+.locale{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.92rem;font-weight:650}
+.languages{justify-content:center;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.languages a{display:flex;align-items:center;justify-content:center;min-height:36px;padding:3px 13px;font-size:.875rem;border:1px solid var(--rule);border-radius:24px;white-space:nowrap}
+.languages a:hover{background:var(--light);border-color:#afccff;text-decoration:none}
+.languages a[aria-current]{background:var(--blue);border-color:var(--blue);color:white;font-weight:650}
+.languages [data-lang=""]{border-style:dashed}
+@media(max-width:1200px){.languages a{padding-inline:10px}}
+@media(max-width:760px){
+  .languages{gap:5px;padding:2px 0 12px}
+  .languages a{font-size:.82rem;padding-inline:10px;min-height:38px}
+  .locale{font-size:.85rem}
+}
+@media(max-width:360px){.locale span{display:none}.locale{width:40px;justify-content:center;font-size:1.05rem}}
 .menu{width:40px;height:44px;justify-content:center;font-size:20px}
 .menu[aria-expanded=false] .icon+svg,.menu[aria-expanded=true] .icon:first-child{display:none}
+
+@media(max-width:370px){
+  header .languages{gap:4px;width:96%}
+  .languages a{padding-inline:7px;font-size:.8rem}
+}
 
 /* A single panoramic photo behind the app screenshot. */
 .hero{background:linear-gradient(90deg,#f5f9ff 0% 33%,rgba(245,249,255,.94) 40%,rgba(245,249,255,.65) 50%,transparent 70%),url(neighborhood.webp) right center / max(69%, 1160px) auto no-repeat,#f5f9ff}
@@ -120,20 +134,16 @@ dialog::backdrop{background:#091e3e88}
 html:has(dialog[open]){overflow:hidden}
 dialog #markets{padding:22px 24px;width:100%}
 dialog:has(#markets){width:min(94%,680px);overscroll-behavior:contain}
-.languages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
-.languages a{display:grid;place-items:center;text-align:center;min-height:44px;padding:5px;font-size:.92rem;color:var(--ink);border:1px solid var(--rule);border-radius:9px;overflow-wrap:anywhere}
-.languages a:hover,.languages a[aria-current],.regions a:hover{background:var(--light);color:var(--blue);text-decoration:none}
-.languages a[aria-current]{border-color:var(--blue);font-weight:650}
-.regions .boorini{justify-content:flex-start;color:var(--blue)}
-.boorini .icon{margin-inline-start:auto}
+main #markets{padding-top:30px;scroll-margin-top:12px;border-top:1px solid var(--rule)}
+main #markets .filter{max-width:480px}
+main .regions{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
+main .regions a{padding:9px 16px;border:1px solid var(--rule);border-radius:24px;font-size:.94rem}
+main .regions .icon{display:none}
 dialog .regions{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;overflow-wrap:anywhere}
-@media(max-width:760px){.pitch .boorini{margin:14px auto 0}}
 @media(max-width:565px){
   dialog #markets{padding:16px}
-  .languages{grid-template-columns:repeat(3,1fr)}
-  .languages a,dialog .regions a{font-size:.86rem}
+  .regions a{font-size:.86rem}
   dialog .regions{gap:0 8px}
-  dialog .regions .boorini img{width:21px;height:21px}
 }
 dialog h2{font-size:24px}
 .chooser-title button{width:42px;height:42px;flex:none;background:var(--soft);border-radius:50%}

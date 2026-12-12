@@ -1,4 +1,4 @@
-import { resolveLocale } from './locale.mjs';
+import { resolveLocale } from './locale.mjs?v=2';
 
 const current = new URL(location.href);
 const page = document.body.dataset.page;
@@ -9,7 +9,7 @@ const { cc, lang } = resolveLocale(Intl.DateTimeFormat().resolvedOptions().timeZ
 
 if (lang !== html.lang) {
   try {
-    const response = await fetch(new URL(`i18n/${page}${lang}.json?v=2`, import.meta.url));
+    const response = await fetch(new URL(`i18n/${page}${lang}.json?v=3`, import.meta.url));
     if (!response.ok) throw Error(response.status);
     const content = await response.json();
     const template = document.createElement('template');
@@ -26,20 +26,17 @@ if (lang !== html.lang) {
   }
 }
 
-const languages = document.querySelector('.languages');
-languages.hidden = false;
-for (const a of languages.children) {
+for (const a of document.querySelectorAll('header [data-lang]')) {
   const choice = new URL(current);
   choice.hash = '';
   if (a.dataset.lang) choice.searchParams.set('lang', a.dataset.lang);
   else choice.searchParams.delete('lang');
   a.href = choice.href;
-  if (a.dataset.lang === html.lang) a.setAttribute('aria-current', 'true');
 }
 const platform = current.searchParams.get('platform');
 for (const a of document.querySelectorAll('.regions a,.brand,footer a[href$="/unified/"]')) {
   const link = new URL(a.href);
-  if (manual === lang && !a.classList.contains('boorini')) link.searchParams.set('lang', lang);
+  if (manual === lang) link.searchParams.set('lang', lang);
   if (platform === 'android' || platform === 'ios') link.searchParams.set('platform', platform);
   a.href = link.href;
 }
@@ -56,10 +53,6 @@ if (page === '' || page === 'unified/') {
   const local = [...document.querySelectorAll('.regions a[data-code]')].find(a => a.dataset.code === cc);
   for (const badge of document.querySelectorAll('[data-store]')) {
     badge.href = local ? local.dataset[badge.dataset.store] : '#markets';
-  }
-  if (cc === 'kr' || html.lang === 'ko') {
-    const korea = document.querySelector('.regions .boorini').cloneNode(true);
-    document.querySelector('.pitch').append(korea);
   }
   if (local) {
     const country = document.querySelector('.choose').cloneNode(true);
@@ -90,7 +83,7 @@ menu.onclick = () => {
   menu.setAttribute('aria-expanded', open);
   if (open) document.querySelector('#navigation a').focus({preventScroll:true});
 };
-document.querySelector('header nav').onclick = () => menu.setAttribute('aria-expanded', 'false');
+document.querySelector('#navigation').onclick = () => menu.setAttribute('aria-expanded', 'false');
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
     menu.setAttribute('aria-expanded', 'false');
@@ -104,7 +97,6 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-labelledby', 'choose');
   document.body.append(dialog);
-  dialog.append(markets);
   const close = markets.querySelector('button');
   const field = markets.querySelector('input');
   const list = markets.querySelector('.regions');
@@ -115,30 +107,38 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     link, url:link.href, search:normalize([link.textContent, link.dataset.local, link.dataset.code, aliases[link.dataset.code]].join(' '))
   }));
   const title = markets.querySelector('h2');
-  const heading = document.querySelector('.locale').getAttribute('aria-label');
   const choose = title.textContent;
-  close.hidden = field.parentElement.hidden = false;
+  field.parentElement.hidden = false;
   close.onclick = () => dialog.close();
   field.oninput = () => {
     const q = normalize(field.value);
     for (const {link, search} of countries) link.hidden = !search.includes(q);
     markets.querySelector('[role=status]').hidden = links.some(link => !link.hidden);
   };
+  // The country list lives on the page. Only store badges need a storefront chooser.
   function showMarkets(store) {
-    const platform = {play:'Google Play', apple:'App Store'}[store];
-    languages.hidden = Boolean(platform);
-    title.textContent = platform ? platform + ' · ' + choose : heading;
-    for (const {link,url} of countries) link.href = (platform && link.dataset[store]) || url;
+    const name = {play:'Google Play', apple:'App Store'}[store];
+    title.textContent = name + ' · ' + choose;
+    for (const {link} of countries) link.href = link.dataset[store];
+    dialog.append(markets);
+    close.hidden = false;
     field.value = '';
+    field.oninput();
     dialog.showModal();
     dialog.scrollTop = 0;
-    field.oninput();
   }
-  for (const a of document.querySelectorAll('a[href="#markets"]')) {
+  dialog.onclose = () => {
+    document.querySelector('main').append(markets);
+    close.hidden = true;
+    title.textContent = choose;
+    for (const {link,url} of countries) link.href = url;
+    field.value = '';
+    field.oninput();
+  };
+  for (const a of document.querySelectorAll('[data-store][href="#markets"]')) {
     a.addEventListener('click', event => {
       event.preventDefault();
       showMarkets(a.dataset.store);
     });
   }
-  if (location.hash === '#markets') showMarkets();
 }
