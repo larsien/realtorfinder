@@ -271,7 +271,7 @@ ${head({ m, title, desc, canonical, alt, jsonld })}
 <link rel="stylesheet" href="${asset('site.css')}?v=2">
 ${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
 <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-<script defer src="${asset('site.js')}?v=2"></script>` : ''}
+<script defer src="${asset('site.js')}?v=3"></script>` : ''}
 </head>
 <body>
 ${promo ? sprite : ''}
@@ -314,15 +314,18 @@ function storeLinks(m, cc) {
   </div>`;
 }
 
-function screenshot(s, cc) {
-  const src = asset(`screens/${cc}.webp`);
-  return `<a class="screenshot" href="${src}" aria-label="${s.zoom}">
-    <img src="${src}" width="850" height="1849" fetchpriority="high" alt="${s.caption}">
-    <span>${icon('magnifying-glass')}${s.caption}</span>
+function screenshot(s, cc, android = false) {
+  const src = asset(`screens/${android ? 'android/' : ''}${cc}.webp`);
+  const height = android ? 1889 : 1849;
+  const caption = android ? s.caption.replace('iPhone', 'Android') : s.caption;
+  const zoom = android ? s.zoom.replace('iPhone', 'Android') : s.zoom;
+  return `<a class="screenshot" href="${src}" aria-label="${zoom}">
+    <img src="${src}" width="850" height="${height}" fetchpriority="high" alt="${caption}">
+    <span>${icon('magnifying-glass')}${caption}</span>
   </a>
-  <dialog class="zoom" aria-label="${s.caption}">
+  <dialog class="zoom" aria-label="${caption}">
     <button aria-label="${s.close}" autofocus>${icon('x')}</button>
-    <img src="${src}" width="850" height="1849" alt="${s.caption}">
+    <img src="${src}" width="850" height="${height}" alt="${caption}">
   </dialog>`;
 }
 
@@ -360,6 +363,7 @@ function promoBody(m, country, ios = false) {
     ['What happens to my search results?', s.stored],
   ] : faq(m,local);
   const badges = storeLinks(m,cc);
+  const exampleCountry = cc ?? m.countries?.[0].cc ?? 'ke';
   return `<section class="hero"><div class="wrap split">
     <div class="pitch">
       ${global ? `<div class="eyeline">${icon('shield-check')}${s.free} <span>·</span> ${s.signup}</div>` :
@@ -368,7 +372,8 @@ function promoBody(m, country, ios = false) {
       <p>${lead}</p>
       ${badges}
     </div>
-    ${screenshot(s, cc ?? m.countries?.[0].cc ?? 'ke')}
+    ${screenshot(s, exampleCountry)}
+    ${ios ? '' : `<template id="android-screen">${screenshot(s, exampleCountry, true)}</template>`}
   </div></section>
   <section class="wrap how" id="how">
     <h2>${s.howH}</h2>

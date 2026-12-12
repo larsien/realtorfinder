@@ -1,3 +1,11 @@
+// Keep the iPhone-specific page on iOS. Explicit links let visitors preview either platform.
+const android = document.getElementById('android-screen');
+const platform = new URLSearchParams(location.search).get('platform');
+if (android && (platform === 'android' || (platform !== 'ios' && /Android/i.test(navigator.userAgent)))) {
+  document.querySelector('.zoom').remove();
+  document.querySelector('.screenshot').replaceWith(android.content);
+}
+
 // The full screenshot also opens as a normal image if dialogs are unavailable.
 const zoom = document.querySelector('.zoom');
 if (zoom.showModal) {

@@ -9,12 +9,21 @@ const read = (p) => readFile(new URL(p, dist), 'utf8');
 const langBase = (m) => m.lang.split('-')[0];
 const root = new URL(BASE).pathname;
 const files = await readdir(new URL('assets/', dist), { recursive: true });
-function checkLanding(html, cc = 'ke') {
+function checkLanding(html, cc = 'ke', iosOnly = false) {
   for (const id of ['how', 'faq', 'markets', 'download']) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
   assert.ok(html.includes(`class="screenshot" href="${root}/assets/screens/${cc}.webp"`));
   assert.equal(html.split(`src="${root}/assets/screens/${cc}.webp"`).length, 3);
+  if (iosOnly) {
+    assert.ok(!html.includes('id="android-screen"'));
+  } else {
+    const android = html.match(/<template id="android-screen">([\s\S]*?)<\/template>/)[1];
+    const path = `${root}/assets/screens/android/${cc}.webp`;
+    assert.ok(android.includes(`href="${path}"`));
+    assert.equal(android.split(`src="${path}"`).length, 3);
+    assert.ok(android.includes('Android') && !android.includes('iPhone'));
+  }
   assert.doesNotMatch(html, /demo\.webp|class="avatar|name="agent"|<textarea/);
   assert.equal((html.match(/data-code="/g) || []).length, 28);
   assert.ok(!html.includes('undefined'));
@@ -71,7 +80,7 @@ assert.ok((await read('unified/privacy.html')).includes('country and interface l
 const promo = await read('unified/index.html');
 const home = await read('index.html');
 checkLanding(home);
-checkLanding(promo);
+checkLanding(promo, 'ke', true);
 assert.ok(promo.includes('<title>Agent SMS: Contact Realtors for iPhone</title>'));
 assert.ok(home.includes('data-store="play" href="#markets"'));
 assert.ok(home.includes('href="https://apps.apple.com/app/id6820800716"'));
