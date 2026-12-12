@@ -7,17 +7,20 @@ const BASE = baseUrl.replace(/\/$/, '');
 const dist = new URL('./dist/', import.meta.url);
 const read = (p) => readFile(new URL(p, dist), 'utf8');
 const langBase = (m) => m.lang.split('-')[0];
-const files = await readdir(new URL('assets/',dist));
-function checkLanding(html) {
-  for (const id of ['how', 'faq', 'markets', 'download', 'preview', 'draft']) {
+const root = new URL(BASE).pathname;
+const files = await readdir(new URL('assets/', dist), { recursive: true });
+function checkLanding(html, cc = 'ke') {
+  for (const id of ['how', 'faq', 'markets', 'download']) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
-  assert.equal((html.match(/name="agent"/g) || []).length, 4);
+  assert.ok(html.includes(`class="screenshot" href="${root}/assets/screens/${cc}.webp"`));
+  assert.equal(html.split(`src="${root}/assets/screens/${cc}.webp"`).length, 3);
+  assert.doesNotMatch(html, /demo\.webp|class="avatar|name="agent"|<textarea/);
   assert.equal((html.match(/data-code="/g) || []).length, 28);
   assert.ok(!html.includes('undefined'));
   assert.doesNotMatch(html, /href="(?:sms|smsto|tel):/);
   for (const [,file] of html.matchAll(/(?:src|href)="[^"]*?\/assets\/([^"]+)"/g)) {
-    assert.ok(files.includes(file), file);
+    assert.ok(files.includes(file.split('?')[0]), file);
   }
 }
 let countries = 0;
@@ -28,7 +31,7 @@ for (const m of markets) {
   for (const f of ['index.html', 'privacy.html', 'support.html']) assert.ok(entries.includes(f), `${m.id}/${f}`);
 
   const hub = await read(`${m.id}/index.html`);
-  checkLanding(hub);
+  checkLanding(hub, m.countries[0].cc);
   // landing cluster on the hub: base lang + one per country + x-default -> hub
   assert.ok(hub.includes(`hreflang="${langBase(m)}" href="${BASE}/${m.id}/"`), `${m.id} hub generic hreflang`);
   const xdef = hub.match(/hreflang="x-default" href="([^"]+)"/)[1];
@@ -38,7 +41,7 @@ for (const m of markets) {
   for (const c of m.countries) {
     countries += 1;
     const cp = await read(`${m.id}/${c.cc}/index.html`);
-    checkLanding(cp);
+    checkLanding(cp, c.cc);
     const reg = `${langBase(m)}-${c.cc.toUpperCase()}`;
     assert.ok(cp.includes(`hreflang="${reg}" href="${BASE}/${m.id}/${c.cc}/"`), `${m.id}/${c.cc} self hreflang ${reg}`);
     assert.ok(cp.includes(`<link rel="canonical" href="${BASE}/${m.id}/${c.cc}/">`), `${m.id}/${c.cc} canonical`);

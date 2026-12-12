@@ -1,51 +1,13 @@
-// Local illustration only. No search requests, real contacts or SMS links.
-const results = document.querySelector('#results');
-const draft = document.querySelector('#draft');
-const preview = document.querySelector('#preview');
-const all = document.querySelector('#all');
-const agents = [...document.querySelectorAll('[name=agent]')];
-const found = results.querySelector('.found b');
-const initialCount = found.textContent;
-const selected = () => agents.filter(box => box.checked && !box.disabled);
-
-function updateSelection() {
-  const count = selected().length;
-  const available = agents.filter(box => !box.disabled).length;
-  all.indeterminate = count > 0 && count < available;
-  all.checked = count === available;
-  preview.disabled = count === 0;
-  const {text, single, none} = preview.dataset;
-  preview.querySelector('span').textContent = count === 0 ? none
-    : count === 1 ? single : count === 2 && document.documentElement.lang === 'ar'
-    ? 'مراسلة وسيطين' : text.replace('#', count);
+// The full screenshot also opens as a normal image if dialogs are unavailable.
+const zoom = document.querySelector('.zoom');
+if (zoom.showModal) {
+  document.querySelector('.screenshot').addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    zoom.showModal();
+  });
+  zoom.addEventListener('click', () => zoom.close());
 }
-results.addEventListener('change', ({target}) => {
-  if (target.matches('select')) {
-    const narrow = target.selectedIndex === 1;
-    agents.forEach((box,i) => {
-      box.closest('label').hidden = box.disabled = narrow && (i === 0 || i === 3);
-      box.checked = !box.disabled;
-    });
-    found.textContent = narrow
-      ? (document.documentElement.lang === 'ar' ? 'وسيطان' : initialCount.replace('4','2'))
-      : initialCount;
-  } else if (target === all) {
-    agents.forEach(box => box.checked = !box.disabled && all.checked);
-  }
-  updateSelection();
-});
-preview.addEventListener('click', () => {
-  draft.querySelector('p').textContent = selected().map(box => box.value).join(', ');
-  results.hidden = true;
-  draft.hidden = false;
-  draft.querySelector('h3').focus({preventScroll:true});
-});
-document.querySelector('#back').addEventListener('click', () => {
-  draft.hidden = true;
-  results.hidden = false;
-  preview.focus({preventScroll:true});
-});
-updateSelection();
 
 const menu = document.querySelector('.menu');
 menu.hidden = false;

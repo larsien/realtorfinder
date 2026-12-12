@@ -33,10 +33,7 @@ const STR = {
     steps: ['Search an area', 'Choose your agents', 'Review and send'],
     details: ['Pick a city or neighborhood to find agents on public property listings.', 'Keep everyone selected or pick just the agents you want to contact.', 'Your messaging app opens with eligible numbers filled in. You write the text and tap Send.'],
     stores: 'One iPhone app covers all 28 countries and regions. On Android, choose your country to get the right app on Google Play.',
-    demo: 'Demo', select: 'Select all', found: '4 agents found', text: 'Text # agents', single: 'Text 1 agent', none: 'Select an agent',
-    example: 'Fictional contacts · No SMS will be sent', preview: 'SMS preview', back: 'Back to agents',
-    message: 'Hi! I’m looking for a two-bedroom apartment. Do you have any viewings this weekend?',
-    units: ['2-bedroom condo', 'Studio apartment', '3-bedroom home', '1-bedroom apartment'],
+    caption: 'iPhone · Sample listings', zoom: 'Enlarge the iPhone search results with sample listings and masked phone numbers',
     stored: 'The app keeps results and contact details in memory only. Listing sites receive search requests and Google processes data for ads. See the privacy policy for details.',
     scope: 'On iPhone, use the globe to change your country or language. On Android, choose the regional app for',
     options: ['Can I call or use WhatsApp?', 'You can call or message an individual agent where supported. Options vary by listing and country. Group texting uses eligible mobile numbers. Check your messaging settings before sending, as a group chat may reveal numbers to other recipients.'],
@@ -68,10 +65,7 @@ const STR = {
     steps: ['Busca una zona', 'Elige a los agentes', 'Revisa y envía'],
     details: ['Elige una ciudad o un barrio para ver agentes de anuncios inmobiliarios públicos.', 'Mantén la selección completa o elige solo a quienes quieras contactar.', 'La app de mensajes se abre con los números compatibles. Tú escribes y envías el mensaje.'],
     stores: 'Una sola app para iPhone cubre los 28 países y regiones. En Android, elige tu país para descargar la app regional de Google Play.',
-    demo: 'Demo', select: 'Todos', found: '4 agentes', text: 'SMS a # agentes', single: 'SMS a 1 agente', none: 'Elige un agente',
-    example: 'Datos ficticios · No se enviará ningún SMS', preview: 'Vista previa del SMS', back: 'Volver a los agentes',
-    message: '¡Hola! Busco un apartamento de dos habitaciones. ¿Podría visitarlo este fin de semana?',
-    units: ['Piso de 2 habitaciones', 'Estudio', 'Casa de 3 habitaciones', 'Piso de 1 habitación'],
+    caption: 'iPhone · Ejemplo de anuncios', zoom: 'Ampliar resultados en iPhone con anuncios de ejemplo y números ocultos',
     stored: 'La app solo conserva en memoria los resultados y los datos de contacto. Los portales reciben tus búsquedas y Google procesa datos para los anuncios. Consulta la política de privacidad.',
     scope: 'En iPhone, pulsa el globo para cambiar de país o idioma. En Android, elige la app regional para',
     options: ['¿Puedo llamar o usar WhatsApp?', 'Según el anuncio y el país puedes llamar o escribir a un agente. El SMS grupal usa números móviles compatibles. Revisa los ajustes, ya que un chat grupal puede mostrar los números a los demás.'],
@@ -103,10 +97,7 @@ const STR = {
     steps: ['Tìm khu vực', 'Chọn môi giới', 'Kiểm tra và gửi'],
     details: ['Chọn thành phố hoặc khu vực để tìm môi giới từ tin bất động sản công khai.', 'Giữ toàn bộ danh sách hoặc chỉ chọn những người bạn muốn liên hệ.', 'Ứng dụng tin nhắn mở với các số phù hợp đã điền sẵn. Bạn tự soạn và gửi tin.'],
     stores: 'Một ứng dụng iPhone hỗ trợ 28 quốc gia và khu vực. Trên Android, chọn quốc gia để tải ứng dụng phù hợp trên Google Play.',
-    demo: 'Ví dụ', select: 'Chọn hết', found: '4 môi giới', text: 'Nhắn # môi giới', single: 'Nhắn 1 môi giới', none: 'Chọn môi giới',
-    example: 'Dữ liệu mẫu · Không gửi tin thật', preview: 'Xem trước SMS', back: 'Quay lại danh sách',
-    message: 'Chào bạn! Tôi đang tìm căn hộ hai phòng ngủ. Cuối tuần này có thể xem nhà không?',
-    units: ['Căn hộ 2 phòng ngủ', 'Căn hộ studio', 'Nhà 3 phòng ngủ', 'Căn hộ 1 phòng ngủ'],
+    caption: 'iPhone · Tin đăng mẫu', zoom: 'Phóng to kết quả tìm kiếm trên iPhone với tin mẫu và số điện thoại đã che',
     stored: 'Ứng dụng chỉ giữ kết quả và liên hệ trong bộ nhớ tạm. Trang đăng tin nhận yêu cầu tìm kiếm và Google xử lý dữ liệu quảng cáo. Xem chính sách quyền riêng tư.',
     scope: 'Trên iPhone, nhấn biểu tượng quả địa cầu để đổi quốc gia hoặc ngôn ngữ. Trên Android, chọn ứng dụng cho',
     options: ['Có thể gọi hoặc dùng Zalo không?', 'Tùy theo tin đăng và quốc gia, bạn có thể gọi hoặc nhắn riêng. SMS nhóm chỉ dùng số di động phù hợp. Kiểm tra cài đặt vì người trong nhóm có thể thấy số của nhau.'],
@@ -138,10 +129,7 @@ const STR = {
     steps: ['搜尋地區', '選擇代理', '確認及傳送'],
     details: ['選擇城市或地區，尋找公開樓盤的代理。', '保留全部已選項目，或只選擇想聯絡的代理。', '手機的訊息程式會自動填入適用的號碼，由你撰寫及傳送短訊。'],
     stores: '一個 iPhone 應用程式支援 28 個國家及地區。Android 用戶可選擇所在地區，從 Google Play 下載相應的應用程式。',
-    demo: '示範', select: '全選', found: '找到 4 位代理', text: '傳短訊給 # 位代理', single: '傳短訊給 1 位代理', none: '選擇代理',
-    example: '示例聯絡人 · 不會傳送短訊', preview: '短訊預覽', back: '返回代理名單',
-    message: '你好！我正在找兩房單位，今個週末可以睇樓嗎？',
-    units: ['兩房單位', '開放式單位', '三房住宅', '一房單位'],
+    caption: 'iPhone · 樓盤示例', zoom: '放大 iPhone 搜尋結果，示例樓盤的電話號碼已遮蓋',
     stored: '應用程式只在記憶體暫存結果及聯絡資料。樓盤網站會收到搜尋要求，Google 會處理廣告數據。詳情請參閱私隱政策。',
     scope: '在 iPhone 上點按地球圖示即可更改國家或語言。Android 用戶請選擇適用於以下地區的應用程式：',
     options: ['可否致電或使用 WhatsApp？', '視乎樓盤及地區，你可致電或個別傳訊息給代理。群組短訊只適用於合資格的手機號碼。請先檢查設定，群組成員或會看到其他人的電話號碼。'],
@@ -173,10 +161,7 @@ const STR = {
     steps: ['ابحث عن منطقة', 'اختر الوسطاء', 'راجع الرسالة وأرسلها'],
     details: ['اختر المدينة أو الحي للعثور على وسطاء من إعلانات العقارات العامة.', 'اترك الجميع محددين أو اختر فقط من تريد التواصل معهم.', 'يفتح تطبيق الرسائل بالأرقام المؤهلة. تكتب الرسالة بنفسك وتضغط على زر الإرسال.'],
     stores: 'تطبيق واحد على iPhone يغطي 28 بلدًا ومنطقة. على Android اختر بلدك لتنزيل التطبيق المناسب من Google Play.',
-    demo: 'مثال', select: 'تحديد الكل', found: '٤ وسطاء', text: 'مراسلة # وسطاء', single: 'مراسلة وسيط واحد', none: 'اختر وسيطًا',
-    example: 'جهات اتصال تجريبية · لن تُرسل أي رسالة', preview: 'معاينة الرسالة', back: 'العودة إلى القائمة',
-    message: 'مرحبًا، أبحث عن شقة بغرفتي نوم. هل يمكنني معاينتها في عطلة نهاية الأسبوع؟',
-    units: ['شقة بغرفتي نوم', 'استوديو', 'منزل بثلاث غرف', 'شقة بغرفة واحدة'],
+    caption: 'iPhone · إعلانات تجريبية', zoom: 'تكبير نتائج البحث على iPhone مع إعلانات تجريبية وأرقام هواتف مخفية',
     stored: 'تُحفظ النتائج وبيانات الاتصال في الذاكرة مؤقتًا فقط. تتلقى مواقع العقارات طلبات البحث وتعالج Google بيانات الإعلانات. راجع سياسة الخصوصية.',
     scope: 'على iPhone اضغط على رمز الكرة الأرضية لتغيير البلد أو اللغة. على Android اختر التطبيق المخصص لهذه المنطقة',
     options: ['هل يمكنني الاتصال أو استخدام واتساب؟', 'حسب البلد والإعلان، يمكنك الاتصال أو مراسلة وسيط واحد. تقتصر الرسائل الجماعية على أرقام المحمول المؤهلة. تحقق من الإعدادات فقد يرى المستلمون أرقام بعضهم.'],
@@ -208,10 +193,7 @@ const STR = {
     steps: ['Potražite područje', 'Odaberite agente', 'Provjerite i pošaljite'],
     details: ['Odaberite grad ili naselje i pronađite agente u javnim oglasima za nekretnine.', 'Zadržite sve označene agente ili odaberite samo one koje želite kontaktirati.', 'Aplikacija za poruke otvara se s odgovarajućim brojevima. Vi pišete i šaljete poruku.'],
     stores: 'Jedna aplikacija za iPhone pokriva 28 zemalja i regija. Na Androidu odaberite zemlju i preuzmite odgovarajuću aplikaciju na Google Playu.',
-    demo: 'Demo', select: 'Svi', found: '4 agenta', text: 'SMS za # agenta', single: 'SMS za 1 agenta', none: 'Odaberite agenta',
-    example: 'Primjer kontakata · SMS se ne šalje', preview: 'Pregled SMS-a', back: 'Nazad na agente',
-    message: 'Zdravo! Tražim stan s dvije spavaće sobe. Mogu li ga pogledati ovog vikenda?',
-    units: ['Stan s dvije sobe', 'Garsonjera', 'Kuća s tri sobe', 'Jednosoban stan'],
+    caption: 'iPhone · Primjeri oglasa', zoom: 'Uvećaj rezultate pretrage na iPhoneu s primjerima oglasa i skrivenim brojevima',
     stored: 'Aplikacija privremeno čuva rezultate i kontakte u memoriji. Portali primaju upite, a Google obrađuje podatke za oglase. Pogledajte politiku privatnosti.',
     scope: 'Na iPhoneu dodirnite globus za promjenu zemlje ili jezika. Na Androidu odaberite regionalnu aplikaciju za',
     options: ['Mogu li pozvati jednog agenta?', 'Pozivi i pojedinačne poruke zavise od oglasa i zemlje. Grupni SMS koristi podržane mobilne brojeve. Provjerite postavke jer članovi grupe mogu vidjeti brojeve ostalih.'],
@@ -286,10 +268,10 @@ function page({ m, title, desc, body, canonical, alt, jsonld, promo = false }) {
 <head>
 ${head({ m, title, desc, canonical, alt, jsonld })}
 <link rel="icon" href="${asset('app-icon.png')}">
-<link rel="stylesheet" href="${asset('site.css')}">
+<link rel="stylesheet" href="${asset('site.css')}?v=2">
 ${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
 <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
-<script defer src="${asset('site.js')}"></script>` : ''}
+<script defer src="${asset('site.js')}?v=2"></script>` : ''}
 </head>
 <body>
 ${promo ? sprite : ''}
@@ -332,40 +314,16 @@ function storeLinks(m, cc) {
   </div>`;
 }
 
-// Two sample locations for each storefront. The demo never queries listings or contact data.
-const areas = {
-  eg:['القاهرة','الإسكندرية'], sa:['الرياض','جدة'], ae:['دبي مارينا','وسط دبي'], qa:['الدوحة','الوكرة'], bh:['المنامة','المحرق'],
-  mx:['Ciudad de México','Monterrey'], py:['Asunción','San Lorenzo'], do:['Santo Domingo','Santiago'],
-  cr:['San José','Heredia'], pa:['Panamá','David'], gt:['Guatemala','Antigua'], sv:['San Salvador','Santa Ana'],
-  hn:['Tegucigalpa','San Pedro Sula'], ni:['Managua','León'], co:['Bogotá','Medellín'], ar:['Buenos Aires','Córdoba'],
-  uy:['Montevideo','Punta del Este'], vn:['Hồ Chí Minh','Hà Nội'], hk:['中環','尖沙咀'], ph:['Makati, Philippines','Taguig, Philippines'],
-  kh:['Phnom Penh','Siem Reap'], mm:['Yangon','Mandalay'], lk:['Colombo','Kandy'], pk:['Lahore','Karachi'],
-  ke:['Nairobi','Mombasa'], ng:['Lagos','Abuja'], ge:['Tbilisi','Batumi'], ba:['Sarajevo','Mostar'],
-};
-
-function demo(s, cc) {
-  const names = ['Maya Santos', 'Daniel Reyes', 'Nina Lim', 'Arun Patel'];
-  return `<section class="phone" aria-label="${s.demo}">
-  <div class="status" dir="ltr" aria-hidden="true"><b>9:41</b><span>${icon('cell-signal-full')}${icon('wifi-high')}${icon('battery-full')}</span></div>
-  <div class="appbar"><b dir="ltr">Agent SMS</b><small>${s.demo}</small></div>
-  <div id="results">
-    <div class="location">${icon('map-pin')}<select aria-label="${s.steps[0]}">${areas[cc].map(city => `<option>${esc(city)}</option>`).join('')}</select>${icon('caret-down')}</div>
-    <div class="found"><b>${s.found}</b><label>${s.select}<input type="checkbox" id="all" checked></label></div>
-    <div class="agents">
-    ${names.map((name, i) => `<label>
-      <span class="avatar avatar-${i}"></span><span><b dir="ltr">${name}</b><small>${s.units[i]}</small></span>
-      <input type="checkbox" name="agent" value="${name}" checked>
-    </label>`).join('')}
-    </div>
-    <button class="button" id="preview" disabled data-text="${s.text}" data-single="${s.single}" data-none="${s.none}">${icon('chat-circle-text')}<span aria-live="polite">${s.text.replace('#', '4')}</span></button>
-  </div>
-  <div id="draft" hidden>
-    <h3 tabindex="-1">${s.preview}</h3><p></p>
-    <textarea aria-label="${s.preview}" maxlength="360" autocomplete="off">${s.message}</textarea>
-    <button class="button" id="back">${icon('arrow-left')}${s.back}</button>
-  </div>
-  <small class="note">${s.example}</small>
-</section>`;
+function screenshot(s, cc) {
+  const src = asset(`screens/${cc}.webp`);
+  return `<a class="screenshot" href="${src}" aria-label="${s.zoom}">
+    <img src="${src}" width="850" height="1849" fetchpriority="high" alt="${s.caption}">
+    <span>${icon('magnifying-glass')}${s.caption}</span>
+  </a>
+  <dialog class="zoom" aria-label="${s.caption}">
+    <button aria-label="${s.close}" autofocus>${icon('x')}</button>
+    <img src="${src}" width="850" height="1849" alt="${s.caption}">
+  </dialog>`;
 }
 
 function directory(m, cc) {
@@ -395,7 +353,7 @@ function promoBody(m, country, ios = false) {
   const title = ios ? ['Text local agents.', 'On your iPhone.'] : s.title;
   const lead = ios ? 'Search property listings in 28 countries and regions. Choose your agents and text them together from your iPhone.' : s.lead;
   const help = global ? [
-    ['Where do the contacts come from?', 'The demo uses fictional names and photos. In the app, you select contacts from public property listings by area. We don’t verify agent credentials or property availability.'],
+    ['Where do the contacts come from?', 'The app finds contact details in public property listings for your area. The screenshot shows sample listings with masked phone numbers. We don’t verify agent credentials or property availability.'],
     ['Will the app send messages for me?', 'No. You choose the recipients, review the numbers in your messaging app and tap Send yourself. Carrier charges may apply.'],
     s.options,
     ['Is it free to use?', 'The app is free to download, with banner ads and no sign-up. The first extra search is free. Watching an optional rewarded ad unlocks two more searches.'],
@@ -410,7 +368,7 @@ function promoBody(m, country, ios = false) {
       <p>${lead}</p>
       ${badges}
     </div>
-    ${demo(s,cc ?? m.countries?.[0].cc ?? 'ph')}
+    ${screenshot(s, cc ?? m.countries?.[0].cc ?? 'ke')}
   </div></section>
   <section class="wrap how" id="how">
     <h2>${s.howH}</h2>

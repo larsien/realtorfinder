@@ -5,8 +5,8 @@
 body,h1,h2,h3,p,ol{margin:0}
 body{font:16px/1.56 "DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
 :lang(ar){letter-spacing:normal!important}
-button,input,select,textarea{color:inherit;font:inherit}
-button,select,label,summary,[type=checkbox]{cursor:pointer}
+button,input{color:inherit;font:inherit}
+button,summary{cursor:pointer}
 button{border:0;background:none;padding:0}
 a{text-decoration:none;color:var(--blue)}
 a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -33,9 +33,9 @@ nav a:hover{color:var(--blue)}
 .menu{width:40px;height:44px;justify-content:center;font-size:20px}
 .menu[aria-expanded=false] .icon+svg,.menu[aria-expanded=true] .icon:first-child{display:none}
 
-/* A single panoramic photo behind the live example. */
+/* A single panoramic photo behind the app screenshot. */
 .hero{background:linear-gradient(90deg,#f5f9ff 0% 33%,rgba(245,249,255,.94) 40%,rgba(245,249,255,.65) 50%,transparent 70%),url(neighborhood.webp) right center / max(69%, 1160px) auto no-repeat,#f5f9ff}
-.split{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:clamp(40px,3.8vw,65px)}
+.split{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:clamp(34px,3vw,50px)}
 .pitch{padding-block:20px;min-width:0}
 .eyeline{color:#104fbb;font-weight:650;width:fit-content;gap:8px;line-height:1.35}
 .eyeline .icon{font-size:18px}
@@ -50,47 +50,21 @@ nav a:hover{color:var(--blue)}
 .stores a{border-radius:8px;overflow:hidden}
 [data-store=play] img{height:calc(var(--size)*1.5);margin:calc(var(--size)*-.25)}
 [dir=rtl] .hero{background-position:center,left center;background-image:linear-gradient(-90deg,#f5f9ff 0% 33%,rgba(245,249,255,.93) 42%,transparent 72%),url(neighborhood.webp)}
-[dir=rtl] .regions .icon,[dir=rtl] .faq a .icon,[dir=rtl] #back .icon{transform:scaleX(-1)}
+[dir=rtl] .regions .icon,[dir=rtl] .faq a .icon{transform:scaleX(-1)}
 
-/* Functional SMS demo with fictional contacts. */
-.phone{width:min(100%,20.25em);justify-self:center;background:white;border:8px solid #0c1018;border-radius:3em;box-shadow:0 0 0 1.5px #9ba6b0,0 0 0 3px #2c3645,0 30px 52px -14px #0e244e61,0 7px 12px #0e244e26;padding:0 1.03em .5em;font-size:clamp(14px,1.1vw,16px)}
-.phone:after{content:"";display:block;width:36%;height:4px;background:#101217;margin:.5em auto 0;border-radius:6px}
-.status,.appbar,.found,.agents label,.location,.found label,.status span{display:flex;align-items:center}
-.status,.appbar,.found{justify-content:space-between}
-.status{position:relative;height:2.9em;padding:0 .86em;color:#080c14}
-.status:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:2em;background:#080b10;width:5.5em;height:1.43em}
-.status b{font-size:.87em;letter-spacing:-.03em}
-.status span{gap:2px;font-size:.83em}
-.status .icon:last-child{width:1.6em;height:1.6em}
-.appbar{margin:.55em 0 .9em}
-.appbar b{font-size:1.35em;font-weight:770;letter-spacing:-.045em}
-.appbar small{font-size:.77em;color:#245bad;background:var(--light);border-radius:7px;font-weight:650;padding:.2em .65em}
-.location{position:relative;color:var(--blue);background:#f0f5fc;border-radius:.7em}
-.location select{appearance:none;background:none;width:100%;height:3.3em;padding-inline:2.65em 2.2em;border:0;color:var(--ink);font-size:.9em;font-weight:600}
-.location .icon{position:absolute;inset-inline-start:.7em;pointer-events:none}
-.location .icon:last-child{inset-inline-start:auto;inset-inline-end:.8em;width:1em;color:var(--muted)}
-.found{margin-top:.42em;min-height:3em;gap:.5em}
-.found b{letter-spacing:-.025em}
-.found label{font-size:.78em;color:var(--blue);gap:.6em;font-weight:600;min-height:44px}
-.phone input{margin:0;accent-color:var(--blue);width:19px;height:19px;flex:none}
-.agents{min-height:18.2em}
-.agents label{gap:.8em;min-height:4.55em;border-top:1px solid #e8eef6;line-height:1.35}
-.agents label:hover{background:var(--soft)}
-.agents b{font-size:.94em;font-weight:690;letter-spacing:-.018em}
-.agents small{display:block;color:var(--muted);font-size:.78em;margin-top:.22em}
-.agents input{margin-inline-start:auto;appearance:none;border:1.5px solid #8794a7;border-radius:50%;width:1.4em;height:1.4em}
-.agents input:checked{background:var(--blue);border-color:var(--blue)}
-.agents input:checked:after{content:"";display:block;width:.6em;height:.32em;margin:.34em auto;border-inline-start:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg);direction:ltr}
-.avatar{width:2.95em;height:2.95em;flex:none;border-radius:50%;background: url(demo.webp) 0 0/200%}
-.avatar-1{background-position:100% 0}
-.avatar-2{background-position:0 100%}
-.avatar-3{background-position:100% 100%}
-.phone .button{margin-top:.85em;min-height:max(44px,3.1em);width:100%;padding-inline:6px}
-.note{display:block;text-align:center;font-size:.76em;margin:.82em 0;color:#536681}
-#draft{display:flex;flex-direction:column;min-height:calc(22.44em + max(44px,3em) + max(44px,3.1em))}
-#draft h3{margin-top:1.2em}
-#draft p{margin-block:1.4em}
-textarea{border:1px solid #bed3f3;border-radius:12px;resize:none;padding:12px;flex:1;font-size:16px;background:var(--soft)}
+/* The frame surrounds an unmodified app screen, with the caption outside it. */
+.screenshot{justify-self:center;display:grid;justify-items:center;gap:20px;cursor:zoom-in;color:var(--ink)}
+.screenshot img{display:block;width:clamp(252px,20.5vw,294px);height:auto;border:7px solid #0c1018;border-radius:16% / 7.5%;box-shadow:0 0 0 1.5px #9ba6b0,0 0 0 3px #2c3645,0 24px 48px -16px #0e244e66,0 7px 12px #0e244e26}
+.screenshot span{display:flex;align-items:center;gap:7px;background:white;box-shadow:0 2px 12px #0e244e20;border-radius:22px;font-size:.83rem;font-weight:650;padding:7px 15px;line-height:1.4}
+.screenshot:hover{text-decoration:none;color:var(--blue)}
+dialog.zoom{background:transparent;max-height:none;width:fit-content;max-width:96vw;overflow:visible;cursor:zoom-out}
+.zoom::backdrop{background:rgba(6,15,31,.86)}
+.zoom img{display:block;width:auto;max-width:96vw;height:auto;max-height:calc(100dvh - 80px);border-radius:16px}
+.zoom button{position:absolute;inset-inline-end:-52px;top:0;border-radius:50%;background:white;width:44px;height:44px;cursor:pointer;display:grid;place-items:center}
+@media(max-width:640px){
+  dialog.zoom{margin:64px auto auto}
+  .zoom button{inset-inline-end:0;top:-52px}
+}
 
 .how,.download{padding-block:clamp(58px,5vw,85px);text-align:center}
 .how ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin-top:43px;gap:4%}
@@ -178,7 +152,7 @@ dialog h2{font-size:24px}
   .eyeline{margin:auto;font-size:.91rem;gap:6px}
   .pitch p{margin:auto;font-size:clamp(16px,3.9vw,19px);max-width:26em}
   .stores{justify-content:center;margin-top:24px;gap:12px;--size:min(13vw,48px)}
-  .phone{font-size:14px}
+  .screenshot img{width:min(69vw,264px)}
   .how,.download,.faq{padding-block:48px}
   .how ol,.faq .wrap{display:grid;grid-template-columns:100%;gap:28px}
   .how ol{margin:32px auto 0;max-width:435px}
@@ -198,7 +172,6 @@ dialog h2{font-size:24px}
   .bar .button{padding-inline:10px;font-size:.81rem}
   .menu{width:34px}
   .stores{--size:13vw;gap:10px}
-  .phone{padding-inline:.85em}
 }
 @media(max-width:360px){
   .wrap{width:92%}
