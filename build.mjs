@@ -312,7 +312,7 @@ ${head({ m, title, desc, canonical, alt, jsonld })}
 ${promo ? `<meta property="og:image" content="${BASE}/assets/neighborhood.webp">
 <link rel="preload" href="${asset('dm-sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="${asset('locale.mjs')}">
-<script type="module" src="${asset('site.js')}?v=5"></script>` : ''}
+<script type="module" src="${asset('site.js')}?v=6"></script>` : ''}
 </head>
 <body${promo ? ` data-page="${canonical.slice(BASE.length + 1)}"` : ''}>
 ${promo ? sprite : ''}

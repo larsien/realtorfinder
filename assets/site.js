@@ -36,17 +36,16 @@ for (const a of languages.children) {
   a.href = choice.href;
   if (a.dataset.lang === html.lang) a.setAttribute('aria-current', 'true');
 }
-if (manual === lang) {
-  for (const a of document.querySelectorAll('.regions a[data-code],.brand,footer a[href$="/unified/"]')) {
-    const link = new URL(a.href);
-    link.searchParams.set('lang', lang);
-    a.href = link.href;
-  }
+const platform = current.searchParams.get('platform');
+for (const a of document.querySelectorAll('.regions a,.brand,footer a[href$="/unified/"]')) {
+  const link = new URL(a.href);
+  if (manual === lang && !a.classList.contains('boorini')) link.searchParams.set('lang', lang);
+  if (platform === 'android' || platform === 'ios') link.searchParams.set('platform', platform);
+  a.href = link.href;
 }
 
 // Keep the iPhone-specific page on iOS. Explicit links let visitors preview either platform.
 const android = document.getElementById('android-screen');
-const platform = current.searchParams.get('platform');
 if (android && (platform === 'android' || (platform !== 'ios' && /Android/i.test(navigator.userAgent)))) {
   document.querySelector('.zoom').remove();
   document.querySelector('.screenshot').replaceWith(android.content);
